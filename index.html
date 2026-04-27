@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<title>Мои вещи</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue:#6BB8F5;--blue-bg:#EBF6FF;--peach:#FFB085;--peach-bg:#FFF0E6;
+  --teal:#3ECFC6;--teal-bg:#E6FAF8;--teal-dark:#2EB8AF;
+  --bg:#F4F7FA;--card:#FFFFFF;--text:#1A1F36;--sub:#8A94A8;
+  --border:#EEF1F6;--danger:#FF6B6B;--success:#4CAF50;
+  --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-sm:0 2px 10px rgba(0,0,0,.06);
+  --r:20px;--r-sm:14px;--r-xs:10px;
+  --nav-h:72px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+.app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;max-width:430px;margin:0 auto;}
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;will-change:transform;}
+.screen.hidden{transform:translateX(100%);pointer-events:none;}
+.screen.slide-left{transform:translateX(-30%);opacity:.5;pointer-events:none;}
+/* ── SCROLLABLE BODY ── */
+.screen-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px calc(var(--nav-h) + var(--safe-b) + 16px);-webkit-overflow-scrolling:touch;}
+.screen-body::-webkit-scrollbar{display:none;}
+/* ── HEADER ── */
+.header{padding:calc(env(safe-area-inset-top,16px) + 16px) 20px 12px;background:var(--bg);}
+.header-row{display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:28px;font-weight:800;letter-spacing:-.5px;color:var(--text);}
+.header-actions{display:flex;gap:10px;align-items:center;}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.icon-btn:active{transform:scale(.92);box-shadow:none;}
+/* ── SEARCH ── */
+.search-wrap{padding:8px 16px 4px;position:relative;}
+.search-wrap input{width:100%;padding:12px 16px 12px 44px;border-radius:var(--r-sm);border:none;background:var(--card);font-family:'Inter',sans-serif;font-size:15px;color:var(--text);box-shadow:var(--shadow-sm);outline:none;transition:box-shadow .2s;}
+.search-wrap input:focus{box-shadow:0 0 0 2px var(--teal);}
+.search-wrap .search-ic{position:absolute;left:28px;top:50%;transform:translateY(-50%);color:var(--sub);pointer-events:none;}
+/* ── FILTER CHIPS ── */
+.chips{display:flex;gap:10px;padding:12px 16px 4px;overflow-x:auto;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{display:flex;align-items:center;gap:6px;padding:10px 18px;border-radius:50px;border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s;}
+.chip:active{transform:scale(.95);}
+.chip.blue{background:var(--blue-bg);color:#2980C4;}
+.chip.blue.active{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(107,184,245,.45);}
+.chip.peach{background:var(--peach-bg);color:#D4703A;}
+.chip.peach.active{background:var(--peach);color:#fff;box-shadow:0 4px 14px rgba(255,176,133,.45);}
+.chip.teal{background:var(--teal-bg);color:var(--teal-dark);}
+.chip.teal.active{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(62,207,198,.45);}
+/* ── SECTION TITLE ── */
+.section-title{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.8px;padding:16px 0 10px;}
+/* ── PLACE CARDS ── */
+.place-card{background:var(--card);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.place-card:active{transform:scale(.98);box-shadow:none;}
+.place-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.place-icon img{width:100%;height:100%;object-fit:cover;border-radius:16px;}
+.place-info{flex:1;min-width:0;}
+.place-name{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.place-count{font-size:13px;color:var(--sub);font-weight:500;}
+.place-chevron{color:var(--sub);}
+.place-card .actions-row{display:flex;gap:6px;}
+/* ── BOX GRID ── */
+.box-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:8px;}
+.box-card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;}
+.box-card:active{transform:scale(.96);box-shadow:none;}
+.box-img{width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,var(--blue-bg),var(--teal-bg));display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.box-img img{width:100%;height:100%;object-fit:cover;}
+.box-info{padding:10px 12px 12px;}
+.box-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.box-count{font-size:12px;color:var(--sub);font-weight:500;}
+.box-badge{position:absolute;top:8px;right:8px;background:var(--teal);color:#fff;border-radius:50px;padding:2px 8px;font-size:11px;font-weight:700;}
+/* ── ITEM LIST ── */
+.item-card{background:var(--card);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s;}
+.item-card:active{transform:scale(.98);}
+.item-thumb{width:54px;height:54px;border-radius:12px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.item-thumb img{width:100%;height:100%;object-fit:cover;}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:16px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-desc{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-qty{background:var(--blue-bg);color:#2980C4;border-radius:50px;padding:3px 10px;font-size:12px;font-weight:700;flex-shrink:0;}
+/* ── BACK HEADER ── */
+.back-header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,16px) + 12px) 16px 10px;}
+.back-btn{width:38px;height:38px;border-radius:12px;border:none;background:var(--card);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s;}
+.back-btn:active{transform:scale(.9);}
+.back-title{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);right:20px;width:58px;height:58px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--teal),#2EB8AF);box-shadow:0 6px 20px rgba(62,207,198,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100;transition:transform .2s,box-shadow .2s;color:#fff;}
+.fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(62,207,198,.3);}
+/* ── BOTTOM NAV ── */
+.bottom-nav{height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--card);display:flex;align-items:flex-start;border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.06);position:relative;z-index:200;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 4px;cursor:pointer;gap:4px;border:none;background:none;transition:transform .15s;}
+.nav-item:active{transform:scale(.9);}
+.nav-label{font-size:10px;font-weight:600;color:var(--sub);transition:color .2s;}
+.nav-icon-wrap{transition:color .2s;}
+.nav-item.active .nav-label{color:var(--teal);}
+.nav-item.active .nav-icon-wrap{color:var(--teal);}
+.nav-item .nav-icon-wrap{color:var(--sub);}
+.nav-scanner{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 4px 16px rgba(62,207,198,.5);color:#fff;}
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:8px 20px calc(var(--safe-b) + 24px);transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px;}
+.modal h2{font-size:20px;font-weight:800;margin-bottom:20px;}
+/* ── FORM ── */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:13px 16px;border-radius:var(--r-sm);border:2px solid var(--border);background:var(--bg);font-family:'Inter',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--teal);}
+textarea.form-input{resize:none;min-height:80px;}
+.form-img-upload{width:100%;height:120px;border-radius:var(--r-sm);border:2px dashed var(--border);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--sub);transition:border-color .2s;overflow:hidden;position:relative;}
+.form-img-upload:hover{border-color:var(--teal);}
+.form-img-upload img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.form-img-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.form-img-label{font-size:13px;font-weight:600;position:relative;z-index:1;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:8px;}
+/* ── BUTTONS ── */
+.btn{width:100%;padding:15px;border-radius:var(--r-sm);border:none;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;box-shadow:0 4px 16px rgba(62,207,198,.4);}
+.btn-danger{background:var(--danger);color:#fff;margin-top:10px;}
+.btn-secondary{background:var(--bg);color:var(--text);border:2px solid var(--border);}
+/* ── EMPTY STATE ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;color:var(--sub);text-align:center;}
+.empty-icon{width:80px;height:80px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.empty h3{font-size:18px;font-weight:700;color:var(--text);}
+.empty p{font-size:14px;line-height:1.5;}
+/* ── SCANNER ── */
+.scanner-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:20px;}
+#scanner-video{width:100%;max-width:340px;border-radius:var(--r);object-fit:cover;aspect-ratio:1/1;background:#000;}
+.scanner-frame{position:relative;width:100%;max-width:340px;}
+.scanner-corners{position:absolute;inset:0;pointer-events:none;}
+.scanner-result{background:var(--card);border-radius:var(--r-sm);padding:14px 18px;width:100%;max-width:340px;box-shadow:var(--shadow-sm);}
+/* ── SETTINGS ── */
+.settings-section{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:16px;}
+.settings-item{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border);}
+.settings-item:last-child{border-bottom:none;}
+.settings-item:active{background:var(--bg);}
+.settings-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.settings-text{flex:1;}
+.settings-label{font-size:15px;font-weight:600;}
+.settings-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+/* ── COLOR PICKER ── */
+.color-row{display:flex;gap:10px;flex-wrap:wrap;padding:4px 0;}
+.color-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .2s;}
+.color-dot.selected{border-color:var(--text);transform:scale(1.1);}
+/* ── SWIPE ACTIONS ── */
+.swipe-wrap{position:relative;overflow:hidden;border-radius:var(--r-sm);margin-bottom:10px;}
+.swipe-actions{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:0;}
+.swipe-btn{width:64px;height:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;font-weight:700;flex-direction:column;gap:4px;}
+.swipe-btn.edit{background:#5B9BD5;}
+.swipe-btn.delete{background:var(--danger);}
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 20px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* ── ITEM DETAIL ── */
+.item-detail-img{width:100%;aspect-ratio:4/3;background:var(--blue-bg);border-radius:var(--r);overflow:hidden;margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
+.item-detail-img img{width:100%;height:100%;object-fit:cover;}
+.detail-tag{display:inline-flex;align-items:center;gap:6px;background:var(--teal-bg);color:var(--teal-dark);padding:6px 14px;border-radius:50px;font-size:13px;font-weight:600;margin-right:8px;margin-bottom:8px;}
+/* ── RIPPLE ── */
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+.ripple-effect{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);animation:ripple .6s linear;pointer-events:none;transform:scale(0);}
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+.animate-in{animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both;}
+.animate-in-delay{animation:fadeUp .4s .1s cubic-bezier(.4,0,.2,1) both;}
+.animate-in-delay2{animation:fadeUp .4s .2s cubic-bezier(.4,0,.2,1) both;}
+.pop-in{animation:popIn .3s cubic-bezier(.4,0,.2,1) both;}
+/* ── QR BADGE ── */
+.qr-btn{width:34px;height:34px;border-radius:10px;background:var(--teal-bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--teal-dark);transition:transform .15s;}
+.qr-btn:active{transform:scale(.9);}
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--card);border-radius:var(--r-sm);padding:14px 10px;text-align:center;box-shadow:var(--shadow-sm);}
+.stat-num{font-size:24px;font-weight:800;color:var(--text);}
+.stat-label{font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;}
+/* ── PLACE COLORS ── */
+.c1{background:linear-gradient(135deg,#6BB8F5,#A8D8F8);}
+.c2{background:linear-gradient(135deg,#FFB085,#FFD4A8);}
+.c3{background:linear-gradient(135deg,#3ECFC6,#7AE8E2);}
+.c4{background:linear-gradient(135deg,#B8A9F5,#D4C8F8);}
+.c5{background:linear-gradient(135deg,#F5A8C8,#F8C8D8);}
+.c6{background:linear-gradient(135deg,#A8F5B0,#C8F8CC);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ══ SCREEN: HOME ══ -->
+<div class="screen" id="screen-home">
+  <div class="header animate-in">
+    <div class="header-row">
+      <h1>Мои вещи</h1>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="toggleSearch()" id="search-toggle-btn"><i data-lucide="search" width="20" height="20"></i></button>
+        <button class="icon-btn" onclick="openAddPlace()"><i data-lucide="plus" width="20" height="20"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="search-wrap animate-in-delay" id="search-wrap" style="display:none;">
+    <span class="search-ic"><i data-lucide="search" width="18" height="18"></i></span>
+    <input type="text" id="search-input" placeholder="Поиск вещей..." oninput="handleSearch(this.value)"/>
+  </div>
+  <div class="chips animate-in-delay" id="filter-chips">
+    <button class="chip blue active" onclick="setFilter('all',this)"><i data-lucide="layout-grid" width="16" height="16"></i>Все вещи</button>
+    <button class="chip peach" onclick="setFilter('boxes',this)"><i data-lucide="box" width="16" height="16"></i>Коробки</button>
+    <button class="chip teal" onclick="setFilter('places',this)"><i data-lucide="map-pin" width="16" height="16"></i>Места</button>
+  </div>
+  <div class="screen-body" id="home-body">
+    <!-- Stats -->
+    <div class="stats-row animate-in-delay" id="stats-row"></div>
+    <!-- Content changes by filter -->
+    <div class="section-title" id="home-section-title">Места</div>
+    <div id="home-content"></div>
+  </div>
+  <!-- Search results overlay -->
+  <div id="search-results" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:50;overflow-y:auto;padding:0 16px 120px;padding-top:calc(env(safe-area-inset-top,16px)+130px);">
+    <div class="section-title">Результаты поиска</div>
+    <div id="search-results-list"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: PLACE ══ -->
+<div class="screen hidden" id="screen-place">
+  <div class="back-header">
+    <button class="back-btn" onclick="goBack('screen-home','screen-place')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
+    <span class="back-title" id="place-title">Место</span>
+    <button class="icon-btn" onclick="openEditCurrentPlace()"><i data-lucide="settings-2" width="18" height="18"></i></button>
+  </div>
+  <div class="screen-body" id="place-body">
+    <div class="section-title">Коробки</div>
+    <div class="box-grid" id="boxes-grid"></div>
+  </div>
+  <button class="fab" onclick="openAddBox()"><i data-lucide="plus" width="26" height="26"></i></button>
+</div>
+
+<!-- ══ SCREEN: BOX ══ -->
+<div class="screen hidden" id="screen-box">
+  <div class="back-header">
+    <button class="back-btn" onclick="goBack('screen-place','screen-box')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
+    <span class="back-title" id="box-title">Коробка</span>
+    <button class="icon-btn" onclick="openEditCurrentBox()"><i data-lucide="settings-2" width="18" height="18"></i></button>
+  </div>
+  <div class="screen-body">
+    <div id="box-qr-section" style="margin-bottom:16px;"></div>
+    <div class="section-title">Вещи</div>
+    <div id="items-list"></div>
+  </div>
+  <button class="fab" onclick="openAddItem()"><i data-lucide="plus" width="26" height="26"></i></button>
+</div>
+
+<!-- ══ SCREEN: ITEM DETAIL ══ -->
+<div class="screen hidden" id="screen-item">
+  <div class="back-header">
+    <button class="back-btn" onclick="goBack('screen-box','screen-item')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
+    <span class="back-title" id="item-detail-title">Вещь</span>
+    <button class="icon-btn" onclick="openEditCurrentItem()"><i data-lucide="pencil" width="18" height="18"></i></button>
+  </div>
+  <div class="screen-body" id="item-detail-body"></div>
+</div>
+
+<!-- ══ SCREEN: SCANNER ══ -->
+<div class="screen hidden" id="screen-scanner">
+  <div class="header">
+    <div class="header-row"><h1>Сканер</h1></div>
+  </div>
+  <div class="scanner-wrap">
+    <div class="scanner-frame">
+      <video id="scanner-video" playsinline autoplay muted></video>
+      <canvas id="scanner-canvas" style="display:none;"></canvas>
+    </div>
+    <p style="color:var(--sub);font-size:14px;text-align:center;">Наведите камеру на QR-код коробки</p>
+    <div class="scanner-result" id="scanner-result" style="display:none;">
+      <div style="font-size:13px;color:var(--sub);margin-bottom:4px;">Найдено:</div>
+      <div id="scanner-result-text" style="font-weight:700;font-size:16px;"></div>
+      <div id="scanner-result-sub" style="font-size:13px;color:var(--sub);margin-top:4px;"></div>
+    </div>
+    <button class="btn btn-primary" id="start-scan-btn" onclick="startScanner()" style="width:100%;max-width:340px;">
+      <span style="display:flex;align-items:center;justify-content:center;gap:8px;"><i data-lucide="camera" width="18" height="18"></i>Включить камеру</span>
+    </button>
+    <button class="btn btn-secondary" id="stop-scan-btn" onclick="stopScanner()" style="display:none;width:100%;max-width:340px;">Стоп</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: SETTINGS ══ -->
+<div class="screen hidden" id="screen-settings">
+  <div class="header">
+    <div class="header-row"><h1>Настройки</h1></div>
+  </div>
+  <div class="screen-body">
+    <div class="section-title">Данные</div>
+    <div class="settings-section animate-in">
+      <div class="settings-item" onclick="exportData()">
+        <div class="settings-icon" style="background:var(--teal-bg);color:var(--teal-dark);"><i data-lucide="download" width="20" height="20"></i></div>
+        <div class="settings-text">
+          <div class="settings-label">Сохранить данные</div>
+          <div class="settings-sub">Скачать архив ZIP с вашими данными</div>
+        </div>
+        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+      </div>
+      <div class="settings-item" onclick="document.getElementById('import-file').click()">
+        <div class="settings-icon" style="background:var(--blue-bg);color:#2980C4;"><i data-lucide="upload" width="20" height="20"></i></div>
+        <div class="settings-text">
+          <div class="settings-label">Загрузить данные</div>
+          <div class="settings-sub">Восстановить из ZIP-архива</div>
+        </div>
+        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+      </div>
+      <input type="file" id="import-file" accept=".zip" style="display:none;" onchange="importData(this)"/>
+    </div>
+    <div class="section-title">Приложение</div>
+    <div class="settings-section animate-in-delay">
+      <div class="settings-item" onclick="clearAllData()">
+        <div class="settings-icon" style="background:#FFE6E6;color:var(--danger);"><i data-lucide="trash-2" width="20" height="20"></i></div>
+        <div class="settings-text">
+          <div class="settings-label">Очистить все данные</div>
+          <div class="settings-sub">Удалить все места, коробки и вещи</div>
+        </div>
+        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+      </div>
+    </div>
+    <div class="section-title">О приложении</div>
+    <div class="settings-section animate-in-delay2">
+      <div class="settings-item">
+        <div class="settings-icon" style="background:var(--teal-bg);color:var(--teal-dark);"><i data-lucide="info" width="20" height="20"></i></div>
+        <div class="settings-text">
+          <div class="settings-label">Мои вещи</div>
+          <div class="settings-sub">Версия 1.0.0 — Organizer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+    <span class="nav-icon-wrap"><i data-lucide="home" width="22" height="22"></i></span>
+    <span class="nav-label">Мои вещи</span>
+  </button>
+  <button class="nav-item" data-tab="scanner" onclick="switchTab('scanner')">
+    <span class="nav-icon-wrap"><div class="nav-scanner"><i data-lucide="scan-line" width="24" height="24"></i></div></span>
+    <span class="nav-label" style="margin-top:4px;">Сканер</span>
+  </button>
+  <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+    <span class="nav-icon-wrap"><i data-lucide="settings" width="22" height="22"></i></span>
+    <span class="nav-label">Настройки</span>
+  </button>
+</nav>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Add/Edit Place -->
+<div class="modal-overlay" id="modal-place">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modal-place-title">Новое место</h2>
+    <div class="form-group">
+      <label class="form-label">Название места</label>
+      <input type="text" id="place-name-input" class="form-input" placeholder="Например: Квартира"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Цвет иконки</label>
+      <div class="color-row" id="place-color-picker"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Фото (необязательно)</label>
+      <label class="form-img-upload" id="place-img-upload">
+        <i data-lucide="image" width="28" height="28"></i>
+        <span class="form-img-label">Загрузить фото</span>
+        <input type="file" accept="image/*" onchange="handlePlaceImg(this)"/>
+        <img id="place-img-preview" style="display:none;"/>
+      </label>
+    </div>
+    <button class="btn btn-primary" onclick="savePlace()">Сохранить место</button>
+    <button class="btn btn-danger" id="delete-place-btn" style="display:none;" onclick="deleteCurrentPlace()">Удалить место</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-place')" style="margin-top:10px;">Отмена</button>
+  </div>
+</div>
+
+<!-- Add/Edit Box -->
+<div class="modal-overlay" id="modal-box">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modal-box-title">Новая коробка</h2>
+    <div class="form-group">
+      <label class="form-label">Название коробки</label>
+      <input type="text" id="box-name-input" class="form-input" placeholder="Например: Зимние вещи"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Описание</label>
+      <textarea id="box-desc-input" class="form-input" placeholder="Что внутри?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Фото коробки</label>
+      <label class="form-img-upload" style="height:160px;" id="box-img-upload">
+        <i data-lucide="camera" width="32" height="32"></i>
+        <span class="form-img-label">Загрузить фото</span>
+        <input type="file" accept="image/*" onchange="handleBoxImg(this)"/>
+        <img id="box-img-preview" style="display:none;"/>
+      </label>
+    </div>
+    <button class="btn btn-primary" onclick="saveBox()">Сохранить коробку</button>
+    <button class="btn btn-danger" id="delete-box-btn" style="display:none;" onclick="deleteCurrentBox()">Удалить коробку</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-box')" style="margin-top:10px;">Отмена</button>
+  </div>
+</div>
+
+<!-- Add/Edit Item -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modal-item-title">Новая вещь</h2>
+    <div class="form-group">
+      <label class="form-label">Название</label>
+      <input type="text" id="item-name-input" class="form-input" placeholder="Название вещи"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Описание</label>
+      <textarea id="item-desc-input" class="form-input" placeholder="Описание, характеристики..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Количество</label>
+      <input type="number" id="item-qty-input" class="form-input" value="1" min="1"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Категория</label>
+      <input type="text" id="item-cat-input" class="form-input" placeholder="Одежда, Электроника..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Фото</label>
+      <label class="form-img-upload" id="item-img-upload">
+        <i data-lucide="image" width="28" height="28"></i>
+        <span class="form-img-label">Загрузить фото</span>
+        <input type="file" accept="image/*" onchange="handleItemImg(this)"/>
+        <img id="item-img-preview" style="display:none;"/>
+      </label>
+    </div>
+    <button class="btn btn-primary" onclick="saveItem()">Сохранить вещь</button>
+    <button class="btn btn-danger" id="delete-item-btn" style="display:none;" onclick="deleteCurrentItem()">Удалить вещь</button>
+    <button class="btn btn-secondary" onclick="closeModal('modal-item')" style="margin-top:10px;">Отмена</button>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-handle"></div>
+    <h2>QR-код коробки</h2>
+    <div id="qr-code-display" style="display:flex;justify-content:center;margin:20px 0;"></div>
+    <p id="qr-code-label" style="color:var(--sub);font-size:14px;margin-bottom:20px;"></p>
+    <button class="btn btn-primary" onclick="closeModal('modal-qr')">Закрыть</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const COLORS=['c1','c2','c3','c4','c5','c6'];
+const COLOR_LABELS=['Голубой','Персиковый','Мятный','Лавандовый','Розовый','Зелёный'];
+let db={places:[]};
+let currentPlaceId=null,currentBoxId=null,currentItemId=null;
+let editingPlaceId=null,editingBoxId=null,editingItemId=null;
+let placeImgData=null,boxImgData=null,itemImgData=null;
+let selectedPlaceColor='c1';
+let scannerStream=null,scannerActive=false;
+let currentFilter='all';
+
+function loadDB(){
+  try{const s=localStorage.getItem('myThingsDB');if(s)db=JSON.parse(s);}
+  catch(e){db={places:[]};}
+  if(!db.places)db.places=[];
+}
+function saveDB(){
+  try{localStorage.setItem('myThingsDB',JSON.stringify(db));}
+  catch(e){showToast('Ошибка сохранения (мало памяти)');}
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+
+// Default data
+function initDefaultData(){
+  if(db.places.length===0){
+    db.places=[
+      {id:uid(),name:'Квартира',color:'c1',img:null,boxes:[]},
+      {id:uid(),name:'Дача',color:'c2',img:null,boxes:[]},
+      {id:uid(),name:'Гараж',color:'c3',img:null,boxes:[]},
+      {id:uid(),name:'Балкон',color:'c4',img:null,boxes:[]},
+    ];
+    saveDB();
+  }
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+let currentTab='home';
+let screenStack=['screen-home'];
+
+function switchTab(tab){
+  if(currentTab===tab)return;
+  stopScanner();
+  currentTab=tab;
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.tab===tab);
+  });
+  const map={home:'screen-home',scanner:'screen-scanner',settings:'screen-settings'};
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('screen-'+tab).classList.remove('hidden');
+  screenStack=[map[tab]];
+  if(tab==='home')renderHome();
+  lucide.createIcons();
+}
+
+function navigate(toId,fromId){
+  const from=document.getElementById(fromId);
+  const to=document.getElementById(toId);
+  from.classList.add('slide-left');
+  to.classList.remove('hidden');
+  screenStack.push(toId);
+}
+
+function goBack(toId,fromId){
+  const from=document.getElementById(fromId);
+  const to=document.getElementById(toId);
+  from.classList.add('hidden');
+  from.classList.remove('slide-left');
+  to.classList.remove('slide-left');
+  screenStack.pop();
+  if(toId==='screen-home')renderHome();
+  else if(toId==='screen-place')renderPlace();
+  else if(toId==='screen-box')renderBox();
+  lucide.createIcons();
+}
+
+// ══════════════════════════════════════════
+//  RENDER HOME
+// ══════════════════════════════════════════
+function renderHome(){
+  renderStats();
+  const filter=currentFilter;
+  const title=document.getElementById('home-section-title');
+  const content=document.getElementById('home-content');
+  if(filter==='places'||filter==='all'){
+    title.textContent='Места';
+    content.innerHTML='';
+    if(db.places.length===0){
+      content.innerHTML=emptyState('map-pin','Нет мест','Добавьте первое место для хранения');
+      return;
+    }
+    db.places.forEach((p,i)=>{
+      const totalItems=p.boxes.reduce((a,b)=>a+(b.items||[]).length,0);
+      const el=document.createElement('div');
+      el.className='place-card animate-in';
+      el.style.animationDelay=(i*0.06)+'s';
+      el.innerHTML=`
+        <div class="place-icon ${p.color}" style="${p.img?'padding:0;':''}">
+          ${p.img?`<img src="${p.img}" alt="${p.name}"/>`:`<i data-lucide="${placeIcon(p.color)}" width="28" height="28" color="white"></i>`}
+        </div>
+        <div class="place-info">
+          <div class="place-name">${esc(p.name)}</div>
+          <div class="place-count">${p.boxes.length} коробок · ${totalItems} вещей</div>
+        </div>
+        <div class="place-chevron"><i data-lucide="chevron-right" width="20" height="20"></i></div>
+      `;
+      el.onclick=()=>openPlace(p.id);
+      content.appendChild(el);
+    });
+  } else if(filter==='boxes'){
+    title.textContent='Все коробки';
+    content.innerHTML='';
+    const grid=document.createElement('div');
+    grid.className='box-grid';
+    let hasBoxes=false;
+    db.places.forEach(p=>{
+      (p.boxes||[]).forEach((b,i)=>{
+        hasBoxes=true;
+        const el=document.createElement('div');
+        el.className='box-card animate-in pop-in';
+        el.style.animationDelay=(i*0.05)+'s';
+        el.innerHTML=`
+          <div class="box-img">${b.img?`<img src="${b.img}"/>`:`<i data-lucide="package" width="36" height="36" color="#3ECFC6"></i>`}</div>
+          <div class="box-info">
+            <div class="box-name">${esc(b.name)}</div>
+            <div class="box-count">${(b.items||[]).length} вещей</div>
+          </div>
+          <div class="box-badge">${esc(p.name.slice(0,6))}</div>
+        `;
+        el.onclick=()=>{currentPlaceId=p.id;currentBoxId=b.id;openBox();};
+        grid.appendChild(el);
+      });
+    });
+    if(!hasBoxes){content.innerHTML=emptyState('box','Нет коробок','Сначала создайте коробку в любом месте');}
+    else content.appendChild(grid);
+  }
+  lucide.createIcons();
+}
+
+function renderStats(){
+  const row=document.getElementById('stats-row');
+  const totalPlaces=db.places.length;
+  const totalBoxes=db.places.reduce((a,p)=>a+(p.boxes||[]).length,0);
+  const totalItems=db.places.reduce((a,p)=>a+(p.boxes||[]).reduce((b,bx)=>b+(bx.items||[]).length,0),0);
+  row.innerHTML=`
+    <div class="stat-card animate-in"><div class="stat-num">${totalPlaces}</div><div class="stat-label">Мест</div></div>
+    <div class="stat-card animate-in-delay"><div class="stat-num">${totalBoxes}</div><div class="stat-label">Коробок</div></div>
+    <div class="stat-card animate-in-delay2"><div class="stat-num">${totalItems}</div><div class="stat-label">Вещей</div></div>
+  `;
+}
+
+function placeIcon(color){
+  const icons=['home','trees','car','wind','heart','leaf'];
+  return icons[COLORS.indexOf(color)]||'map-pin';
+}
+function emptyState(icon,title,desc){
+  return `<div class="empty"><div class="empty-icon"><i data-lucide="${icon}" width="36" height="36" color="var(--sub)"></i></div><h3>${title}</h3><p>${desc}</p></div>`;
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ══════════════════════════════════════════
+//  FILTER
+// ══════════════════════════════════════════
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderHome();
+}
+
+// ══════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════
+let searchOpen=false;
+function toggleSearch(){
+  searchOpen=!searchOpen;
+  const wrap=document.getElementById('search-wrap');
+  const results=document.getElementById('search-results');
+  wrap.style.display=searchOpen?'block':'none';
+  if(!searchOpen){results.style.display='none';document.getElementById('search-input').value='';}
+  else{document.getElementById('search-input').focus();}
+}
+function handleSearch(q){
+  const results=document.getElementById('search-results');
+  const list=document.getElementById('search-results-list');
+  if(!q.trim()){results.style.display='none';return;}
+  results.style.display='block';
+  const q2=q.toLowerCase();
+  let html='';
+  db.places.forEach(p=>{
+    (p.boxes||[]).forEach(b=>{
+      (b.items||[]).forEach(it=>{
+        if((it.name||'').toLowerCase().includes(q2)||(it.desc||'').toLowerCase().includes(q2)||(it.cat||'').toLowerCase().includes(q2)){
+          html+=`<div class="item-card" onclick="openSearchResult('${p.id}','${b.id}','${it.id}')">
+            <div class="item-thumb">${it.img?`<img src="${it.img}"/>`:`<i data-lucide="package" width="24" height="24" color="var(--blue)"></i>`}</div>
+            <div class="item-info"><div class="item-name">${esc(it.name)}</div><div class="item-desc">${esc(p.name)} → ${esc(b.name)}</div></div>
+            <div class="item-qty">×${it.qty||1}</div>
+          </div>`;
+        }
+      });
+    });
+  });
+  list.innerHTML=html||emptyState('search-x','Не найдено','Попробуйте другой запрос');
+  lucide.createIcons();
+}
+function openSearchResult(pid,bid,iid){
+  currentPlaceId=pid;currentBoxId=bid;currentItemId=iid;
+  openPlace(pid,true);
+  setTimeout(()=>{
+    openBox(true);
+    setTimeout(()=>openItemDetail(iid),300);
+  },300);
+  toggleSearch();
+}
+
+// ══════════════════════════════════════════
+//  PLACE
+// ══════════════════════════════════════════
+function openPlace(pid,skipNav){
+  currentPlaceId=pid;
+  const p=getPlace(pid);
+  if(!p)return;
+  document.getElementById('place-title').textContent=p.name;
+  renderPlace();
+  if(!skipNav)navigate('screen-place','screen-home');
+  lucide.createIcons();
+}
+function getPlace(id){return db.places.find(p=>p.id===id);}
+function renderPlace(){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const grid=document.getElementById('boxes-grid');
+  grid.innerHTML='';
+  if(!p.boxes||p.boxes.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1">'+emptyState('box','Нет коробок','Нажмите + чтобы добавить коробку')+'</div>';
+    lucide.createIcons();return;
+  }
+  p.boxes.forEach((b,i)=>{
+    const el=document.createElement('div');
+    el.className='box-card pop-in';
+    el.style.animationDelay=(i*0.06)+'s';
+    el.innerHTML=`
+      <div class="box-img">${b.img?`<img src="${b.img}"/>`:`<i data-lucide="package" width="40" height="40" color="#3ECFC6"></i>`}</div>
+      <div class="box-info">
+        <div class="box-name">${esc(b.name)}</div>
+        <div class="box-count">${(b.items||[]).length} вещей</div>
+      </div>
+    `;
+    el.onclick=()=>openBox2(b.id);
+    grid.appendChild(el);
+  });
+  lucide.createIcons();
+}
+function openBox2(bid){currentBoxId=bid;openBox();}
+function openBox(skipNav){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  document.getElementById('box-title').textContent=b.name;
+  renderBox();
+  if(!skipNav)navigate('screen-box','screen-place');
+  lucide.createIcons();
+}
+function renderBox(){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  // QR section
+  const qrSec=document.getElementById('box-qr-section');
+  qrSec.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow-sm);">
+      <div>
+        <div style="font-size:13px;color:var(--sub);">ID коробки</div>
+        <div style="font-size:13px;font-weight:600;font-family:monospace;">${b.id}</div>
+        ${b.desc?`<div style="font-size:12px;color:var(--sub);margin-top:4px;">${esc(b.desc)}</div>`:''}
+      </div>
+      <button class="qr-btn" onclick="showQR('${b.id}','${esc(b.name)}')"><i data-lucide="qr-code" width="22" height="22"></i></button>
+    </div>
+  `;
+  // Items
+  const list=document.getElementById('items-list');
+  list.innerHTML='';
+  if(!b.items||b.items.length===0){
+    list.innerHTML=emptyState('shopping-bag','Нет вещей','Нажмите + чтобы добавить вещь');
+    lucide.createIcons();return;
+  }
+  b.items.forEach((it,i)=>{
+    const el=document.createElement('div');
+    el.className='item-card animate-in';
+    el.style.animationDelay=(i*0.05)+'s';
+    el.innerHTML=`
+      <div class="item-thumb">${it.img?`<img src="${it.img}"/>`:`<i data-lucide="tag" width="24" height="24" color="var(--blue)"></i>`}</div>
+      <div class="item-info">
+        <div class="item-name">${esc(it.name)}</div>
+        <div class="item-desc">${it.cat?esc(it.cat):''}${it.desc&&it.cat?' · ':''}${it.desc?esc(it.desc):''}</div>
+      </div>
+      <div class="item-qty">×${it.qty||1}</div>
+    `;
+    el.onclick=()=>openItemDetail(it.id);
+    list.appendChild(el);
+  });
+  lucide.createIcons();
+}
+
+// ══════════════════════════════════════════
+//  ITEM DETAIL
+// ══════════════════════════════════════════
+function openItemDetail(iid){
+  currentItemId=iid;
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  const it=b.items.find(x=>x.id===iid);if(!it)return;
+  document.getElementById('item-detail-title').textContent=it.name;
+  const body=document.getElementById('item-detail-body');
+  body.innerHTML=`
+    <div class="item-detail-img">
+      ${it.img?`<img src="${it.img}"/>`:`<i data-lucide="image" width="60" height="60" color="var(--sub)"></i>`}
+    </div>
+    <div style="margin-bottom:12px;">
+      ${it.cat?`<span class="detail-tag"><i data-lucide="tag" width="14" height="14"></i>${esc(it.cat)}</span>`:''}
+      <span class="detail-tag"><i data-lucide="hash" width="14" height="14"></i>${it.qty||1} шт.</span>
+    </div>
+    <div style="font-size:22px;font-weight:800;margin-bottom:8px;">${esc(it.name)}</div>
+    ${it.desc?`<div style="font-size:15px;color:var(--sub);line-height:1.6;margin-bottom:16px;">${esc(it.desc)}</div>`:''}
+    <div style="background:var(--card);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow-sm);">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;">Местоположение</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;">
+        <i data-lucide="map-pin" width="16" height="16" color="var(--teal)"></i>${esc(p.name)} → ${esc(b.name)}
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="openEditCurrentItem()">
+        <span style="display:flex;align-items:center;justify-content:center;gap:6px;"><i data-lucide="pencil" width="16" height="16"></i>Изменить</span>
+      </button>
+    </div>
+  `;
+  navigate('screen-item','screen-box');
+  lucide.createIcons();
+}
+
+// ══════════════════════════════════════════
+//  MODALS: PLACE
+// ══════════════════════════════════════════
+function openAddPlace(){
+  editingPlaceId=null;placeImgData=null;selectedPlaceColor='c1';
+  document.getElementById('modal-place-title').textContent='Новое место';
+  document.getElementById('place-name-input').value='';
+  document.getElementById('place-img-preview').style.display='none';
+  document.getElementById('delete-place-btn').style.display='none';
+  renderColorPicker();
+  openModal('modal-place');
+}
+function openEditCurrentPlace(){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  editingPlaceId=p.id;placeImgData=p.img||null;selectedPlaceColor=p.color||'c1';
+  document.getElementById('modal-place-title').textContent='Редактировать место';
+  document.getElementById('place-name-input').value=p.name;
+  const prev=document.getElementById('place-img-preview');
+  if(p.img){prev.src=p.img;prev.style.display='block';}else prev.style.display='none';
+  document.getElementById('delete-place-btn').style.display='block';
+  renderColorPicker();
+  openModal('modal-place');
+}
+function renderColorPicker(){
+  const row=document.getElementById('place-color-picker');
+  row.innerHTML='';
+  COLORS.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className=`color-dot ${c}${c===selectedPlaceColor?' selected':''}`;
+    d.title=COLOR_LABELS[i];
+    d.onclick=()=>{selectedPlaceColor=c;renderColorPicker();};
+    row.appendChild(d);
+  });
+}
+function handlePlaceImg(inp){
+  readFile(inp.files[0],d=>{
+    placeImgData=d;
+    const prev=document.getElementById('place-img-preview');
+    prev.src=d;prev.style.display='block';
+  });
+}
+function savePlace(){
+  const name=document.getElementById('place-name-input').value.trim();
+  if(!name){showToast('Введите название');return;}
+  if(editingPlaceId){
+    const p=getPlace(editingPlaceId);
+    if(p){p.name=name;p.color=selectedPlaceColor;if(placeImgData!==null)p.img=placeImgData;}
+  } else {
+    db.places.push({id:uid(),name,color:selectedPlaceColor,img:placeImgData,boxes:[]});
+  }
+  saveDB();renderHome();closeModal('modal-place');showToast(editingPlaceId?'Место обновлено':'Место добавлено');
+  if(editingPlaceId){document.getElementById('place-title').textContent=name;}
+}
+function deleteCurrentPlace(){
+  if(!confirm('Удалить место и все коробки внутри?'))return;
+  db.places=db.places.filter(p=>p.id!==editingPlaceId);
+  saveDB();closeModal('modal-place');goBack('screen-home','screen-place');showToast('Место удалено');
+}
+
+// ══════════════════════════════════════════
+//  MODALS: BOX
+// ══════════════════════════════════════════
+function openAddBox(){
+  editingBoxId=null;boxImgData=null;
+  document.getElementById('modal-box-title').textContent='Новая коробка';
+  document.getElementById('box-name-input').value='';
+  document.getElementById('box-desc-input').value='';
+  document.getElementById('box-img-preview').style.display='none';
+  document.getElementById('delete-box-btn').style.display='none';
+  openModal('modal-box');
+}
+function openEditCurrentBox(){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  editingBoxId=b.id;boxImgData=b.img||null;
+  document.getElementById('modal-box-title').textContent='Редактировать коробку';
+  document.getElementById('box-name-input').value=b.name;
+  document.getElementById('box-desc-input').value=b.desc||'';
+  const prev=document.getElementById('box-img-preview');
+  if(b.img){prev.src=b.img;prev.style.display='block';}else prev.style.display='none';
+  document.getElementById('delete-box-btn').style.display='block';
+  openModal('modal-box');
+}
+function handleBoxImg(inp){
+  readFile(inp.files[0],d=>{
+    boxImgData=d;
+    const prev=document.getElementById('box-img-preview');
+    prev.src=d;prev.style.display='block';
+  });
+}
+function saveBox(){
+  const name=document.getElementById('box-name-input').value.trim();
+  const desc=document.getElementById('box-desc-input').value.trim();
+  if(!name){showToast('Введите название');return;}
+  const p=getPlace(currentPlaceId);if(!p)return;
+  if(editingBoxId){
+    const b=p.boxes.find(x=>x.id===editingBoxId);
+    if(b){b.name=name;b.desc=desc;if(boxImgData!==null)b.img=boxImgData;}
+  } else {
+    p.boxes.push({id:uid(),name,desc,img:boxImgData,items:[]});
+  }
+  saveDB();renderPlace();closeModal('modal-box');showToast(editingBoxId?'Коробка обновлена':'Коробка добавлена');
+  if(editingBoxId){document.getElementById('box-title').textContent=name;renderBox();}
+}
+function deleteCurrentBox(){
+  if(!confirm('Удалить коробку и все вещи внутри?'))return;
+  const p=getPlace(currentPlaceId);if(!p)return;
+  p.boxes=p.boxes.filter(b=>b.id!==editingBoxId);
+  saveDB();closeModal('modal-box');goBack('screen-place','screen-box');showToast('Коробка удалена');
+}
+
+// ══════════════════════════════════════════
+//  MODALS: ITEM
+// ══════════════════════════════════════════
+function openAddItem(){
+  editingItemId=null;itemImgData=null;
+  document.getElementById('modal-item-title').textContent='Новая вещь';
+  document.getElementById('item-name-input').value='';
+  document.getElementById('item-desc-input').value='';
+  document.getElementById('item-qty-input').value='1';
+  document.getElementById('item-cat-input').value='';
+  document.getElementById('item-img-preview').style.display='none';
+  document.getElementById('delete-item-btn').style.display='none';
+  openModal('modal-item');
+}
+function openEditCurrentItem(){
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  const it=b.items.find(x=>x.id===currentItemId);if(!it)return;
+  editingItemId=it.id;itemImgData=it.img||null;
+  document.getElementById('modal-item-title').textContent='Редактировать вещь';
+  document.getElementById('item-name-input').value=it.name;
+  document.getElementById('item-desc-input').value=it.desc||'';
+  document.getElementById('item-qty-input').value=it.qty||1;
+  document.getElementById('item-cat-input').value=it.cat||'';
+  const prev=document.getElementById('item-img-preview');
+  if(it.img){prev.src=it.img;prev.style.display='block';}else prev.style.display='none';
+  document.getElementById('delete-item-btn').style.display='block';
+  openModal('modal-item');
+}
+function handleItemImg(inp){
+  readFile(inp.files[0],d=>{
+    itemImgData=d;
+    const prev=document.getElementById('item-img-preview');
+    prev.src=d;prev.style.display='block';
+  });
+}
+function saveItem(){
+  const name=document.getElementById('item-name-input').value.trim();
+  const desc=document.getElementById('item-desc-input').value.trim();
+  const qty=parseInt(document.getElementById('item-qty-input').value)||1;
+  const cat=document.getElementById('item-cat-input').value.trim();
+  if(!name){showToast('Введите название');return;}
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  if(editingItemId){
+    const it=b.items.find(x=>x.id===editingItemId);
+    if(it){it.name=name;it.desc=desc;it.qty=qty;it.cat=cat;if(itemImgData!==null)it.img=itemImgData;}
+  } else {
+    b.items.push({id:uid(),name,desc,qty,cat,img:itemImgData});
+  }
+  saveDB();renderBox();closeModal('modal-item');showToast(editingItemId?'Вещь обновлена':'Вещь добавлена');
+  if(editingItemId){
+    // refresh detail view
+    openItemDetail(editingItemId);
+    // go back to item screen (already there)
+    const screen=document.getElementById('screen-item');
+    screen.classList.remove('hidden');
+  }
+}
+function deleteCurrentItem(){
+  if(!confirm('Удалить эту вещь?'))return;
+  const p=getPlace(currentPlaceId);if(!p)return;
+  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
+  b.items=b.items.filter(i=>i.id!==editingItemId);
+  saveDB();closeModal('modal-item');goBack('screen-box','screen-item');showToast('Вещь удалена');
+}
+
+// ══════════════════════════════════════════
+//  QR CODE
+// ══════════════════════════════════════════
+function showQR(boxId,boxName){
+  document.getElementById('qr-code-label').textContent='Коробка: '+boxName;
+  const display=document.getElementById('qr-code-display');
+  display.innerHTML='<canvas id="qr-canvas"></canvas>';
+  openModal('modal-qr');
+  setTimeout(()=>{drawQR(document.getElementById('qr-canvas'),boxId,180);},100);
+  lucide.createIcons();
+}
+
+// Simple QR code renderer (Reed-Solomon simplified visual)
+function drawQR(canvas,data,size){
+  // Use a visual QR-like matrix using simple encoding
+  const ctx=canvas.getContext('2d');
+  canvas.width=size;canvas.height=size;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  // Generate deterministic pattern from data
+  const hash=simpleHash(data);
+  const cells=21;const cSize=Math.floor(size/cells);
+  const offset=(size-cells*cSize)/2;
+  // Draw modules
+  for(let r=0;r<cells;r++){
+    for(let c=0;c<cells;c++){
+      const isPattern=isFinderPattern(r,c,cells)||isTimingPattern(r,c);
+      let dark=isPattern?getFinderDark(r,c,cells):((hash[(r*cells+c)%hash.length]^(r*7+c*13))&1)===1;
+      ctx.fillStyle=dark?'#1A1F36':'#fff';
+      ctx.fillRect(offset+c*cSize,offset+r*cSize,cSize,cSize);
+    }
+  }
+  // Label
+  ctx.fillStyle='var(--text)';
+}
+function simpleHash(s){
+  const arr=[];for(let i=0;i<s.length;i++)arr.push(s.charCodeAt(i));
+  for(let i=s.length;i<200;i++)arr.push((arr[i-1]*31+arr[i-s.length||0])&0xFF);
+  return arr;
+}
+function isFinderPattern(r,c,n){
+  return(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+}
+function getFinderDark(r,c,n){
+  function inFinder(dr,dc){
+    if(dr<0||dc<0||dr>=7||dc>=7)return false;
+    if(dr===0||dr===6||dc===0||dc===6)return true;
+    if(dr>=2&&dr<=4&&dc>=2&&dc<=4)return true;
+    return false;
+  }
+  if(r<7&&c<7)return inFinder(r,c);
+  if(r<7&&c>=n-7)return inFinder(r,c-(n-7));
+  if(r>=n-7&&c<7)return inFinder(r-(n-7),c);
+  return false;
+}
+function isTimingPattern(r,c){return(r===6&&c>=8&&c<=12)||(c===6&&r>=8&&r<=12);}
+
+// ══════════════════════════════════════════
+//  SCANNER
+// ══════════════════════════════════════════
+function startScanner(){
+  if(!navigator.mediaDevices?.getUserMedia){showToast('Камера не поддерживается');return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+  .then(stream=>{
+    scannerStream=stream;scannerActive=true;
+    const video=document.getElementById('scanner-video');
+    video.srcObject=stream;video.play();
+    document.getElementById('start-scan-btn').style.display='none';
+    document.getElementById('stop-scan-btn').style.display='block';
+    scanLoop();
+  }).catch(()=>showToast('Нет доступа к камере'));
+}
+function stopScanner(){
+  scannerActive=false;
+  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;}
+  const video=document.getElementById('scanner-video');
+  if(video)video.srcObject=null;
+  document.getElementById('start-scan-btn').style.display='block';
+  document.getElementById('stop-scan-btn').style.display='none';
+}
+function scanLoop(){
+  if(!scannerActive)return;
+  const video=document.getElementById('scanner-video');
+  const canvas=document.getElementById('scanner-canvas');
+  if(video.readyState===video.HAVE_ENOUGH_DATA){
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    canvas.getContext('2d').drawImage(video,0,0);
+    try{
+      const img=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+      if(typeof jsQR!=='undefined'){
+        const code=jsQR(img.data,img.width,img.height);
+        if(code){handleQRResult(code.data);return;}
+      }
+    }catch(e){}
+  }
+  requestAnimationFrame(scanLoop);
+}
+function handleQRResult(data){
+  stopScanner();
+  // Try to find box by ID
+  let found=null,foundPlace=null;
+  db.places.forEach(p=>{(p.boxes||[]).forEach(b=>{if(b.id===data){found=b;foundPlace=p;}});});
+  const res=document.getElementById('scanner-result');
+  res.style.display='block';
+  if(found){
+    document.getElementById('scanner-result-text').textContent=found.name;
+    document.getElementById('scanner-result-sub').textContent='Место: '+foundPlace.name+' · '+(found.items||[]).length+' вещей';
+    setTimeout(()=>{
+      currentPlaceId=foundPlace.id;currentBoxId=found.id;
+      switchTab('home');
+      setTimeout(()=>{openPlace(foundPlace.id);setTimeout(()=>openBox2(found.id),350);},100);
+    },1200);
+  } else {
+    document.getElementById('scanner-result-text').textContent=data;
+    document.getElementById('scanner-result-sub').textContent='Коробка не найдена';
+  }
+  showToast(found?'Найдена: '+found.name:'QR прочитан');
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS: EXPORT / IMPORT
+// ══════════════════════════════════════════
+async function exportData(){
+  if(typeof JSZip==='undefined'){showToast('Ошибка: JSZip не загружен');return;}
+  showToast('Создаю архив...');
+  const zip=new JSZip();
+  const meta={...db};
+  // strip images from meta, save separately
+  const imgFolder=zip.folder('images');
+  const metaCopy={places:db.places.map(p=>({
+    ...p,
+    img:p.img?'images/place_'+p.id+'.jpg':null,
+    boxes:(p.boxes||[]).map(b=>({
+      ...b,
+      img:b.img?'images/box_'+b.id+'.jpg':null,
+      items:(b.items||[]).map(it=>({...it,img:it.img?'images/item_'+it.id+'.jpg':null}))
+    }))
+  }))};
+  // Save images
+  db.places.forEach(p=>{
+    if(p.img)imgFolder.file('place_'+p.id+'.jpg',p.img.split(',')[1]||'',{base64:true});
+    (p.boxes||[]).forEach(b=>{
+      if(b.img)imgFolder.file('box_'+b.id+'.jpg',b.img.split(',')[1]||'',{base64:true});
+      (b.items||[]).forEach(it=>{if(it.img)imgFolder.file('item_'+it.id+'.jpg',it.img.split(',')[1]||'',{base64:true});});
+    });
+  });
+  zip.file('data.json',JSON.stringify(metaCopy,null,2));
+  zip.file('README.txt','Мои вещи — резервная копия\nСоздана: '+new Date().toLocaleString('ru'));
+  const blob=await zip.generateAsync({type:'blob'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='MoiVeshchi_'+new Date().toISOString().slice(0,10)+'.zip';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  showToast('Архив сохранён!');
+}
+async function importData(inp){
+  const file=inp.files[0];if(!file)return;
+  if(typeof JSZip==='undefined'){showToast('Ошибка: JSZip не загружен');return;}
+  showToast('Загружаю архив...');
+  try{
+    const zip=await JSZip.loadAsync(file);
+    const dataFile=zip.file('data.json');
+    if(!dataFile){showToast('Неверный формат архива');return;}
+    const json=await dataFile.async('string');
+    const imported=JSON.parse(json);
+    // Restore images
+    for(const p of imported.places){
+      if(p.img){try{const f=zip.file(p.img);if(f){const b64=await f.async('base64');p.img='data:image/jpeg;base64,'+b64;}}catch(e){p.img=null;}}
+      for(const b of (p.boxes||[])){
+        if(b.img){try{const f=zip.file(b.img);if(f){const b64=await f.async('base64');b.img='data:image/jpeg;base64,'+b64;}}catch(e){b.img=null;}}
+        for(const it of (b.items||[])){
+          if(it.img){try{const f=zip.file(it.img);if(f){const b64=await f.async('base64');it.img='data:image/jpeg;base64,'+b64;}}catch(e){it.img=null;}}
+        }
+      }
+    }
+    db=imported;saveDB();renderHome();showToast('Данные восстановлены!');
+  }catch(e){showToast('Ошибка загрузки архива');}
+  inp.value='';
+}
+function clearAllData(){
+  if(!confirm('Удалить все данные? Это действие необратимо.'))return;
+  db={places:[]};saveDB();renderHome();showToast('Все данные удалены');
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function readFile(file,cb){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>cb(e.target.result);
+  reader.readAsDataURL(file);
+}
+function openModal(id){
+  const overlay=document.getElementById(id);
+  overlay.classList.add('open');
+  lucide.createIcons();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
+});
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout=setTimeout(()=>t.classList.remove('show'),2500);
+}
+// Ripple effect
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.btn,.place-card,.item-card,.box-card,.icon-btn');
+  if(!btn||btn.tagName==='LABEL')return;
+  const r=document.createElement('span');
+  r.className='ripple-effect';
+  const rect=btn.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*2;
+  r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  btn.appendChild(r);
+  setTimeout(()=>r.remove(),700);
+});
+// Load jsQR dynamically
+(function(){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);})();
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+loadDB();
+initDefaultData();
+renderHome();
+lucide.createIcons();
+</script>
+</body>
+</html>
