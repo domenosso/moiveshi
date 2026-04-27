@@ -6,1146 +6,1508 @@
 <title>Мои вещи</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 :root{
-  --blue:#6BB8F5;--blue-bg:#EBF6FF;--peach:#FFB085;--peach-bg:#FFF0E6;
-  --teal:#3ECFC6;--teal-bg:#E6FAF8;--teal-dark:#2EB8AF;
-  --bg:#F4F7FA;--card:#FFFFFF;--text:#1A1F36;--sub:#8A94A8;
-  --border:#EEF1F6;--danger:#FF6B6B;--success:#4CAF50;
-  --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-sm:0 2px 10px rgba(0,0,0,.06);
-  --r:20px;--r-sm:14px;--r-xs:10px;
-  --nav-h:72px;--safe-b:env(safe-area-inset-bottom,0px);
+  --pt:env(safe-area-inset-top,0px);
+  --pb:env(safe-area-inset-bottom,0px);
+  --teal:#2DC5BB;
+  --teal-light:#E8FAF9;
+  --blue:#5BA4E5;
+  --blue-light:#EAF2FC;
+  --peach:#F0875A;
+  --peach-light:#FEF0E9;
+  --purple:#8B72D8;
+  --purple-light:#F0ECFC;
+  --red:#E55050;
+  --red-light:#FEECEC;
+  --bg:#F2F4F7;
+  --card:#FFFFFF;
+  --text:#111827;
+  --sub:#6B7280;
+  --border:#E5E7EB;
+  --nav:72px;
+  --r:16px;
+  --rs:12px;
+  --rx:8px;
 }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
-.app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;max-width:430px;margin:0 auto;}
-/* ── SCREENS ── */
-.screen{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;will-change:transform;}
-.screen.hidden{transform:translateX(100%);pointer-events:none;}
-.screen.slide-left{transform:translateX(-30%);opacity:.5;pointer-events:none;}
-/* ── SCROLLABLE BODY ── */
-.screen-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px calc(var(--nav-h) + var(--safe-b) + 16px);-webkit-overflow-scrolling:touch;}
-.screen-body::-webkit-scrollbar{display:none;}
+html,body{height:100%;overflow:hidden;background:#111827;font-family:'Inter',sans-serif;color:var(--text);}
+#app{
+  position:relative;
+  width:100%;
+  max-width:430px;
+  height:100%;
+  margin:0 auto;
+  background:var(--bg);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── STATUS BAR ── */
+.statusbar{
+  height:var(--pt);
+  min-height:var(--pt);
+  background:var(--bg);
+  flex-shrink:0;
+  z-index:300;
+}
+
+/* ── SCREENS CONTAINER ── */
+#screens{
+  flex:1;
+  position:relative;
+  overflow:hidden;
+}
+.screen{
+  position:absolute;
+  inset:0;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+  z-index:1;
+}
+.screen.active{transform:translateX(0);z-index:10;}
+.screen.behind{transform:translateX(-30%);z-index:5;}
+
+/* ── SCROLL BODY ── */
+.body{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding:0 14px 24px;
+}
+.body::-webkit-scrollbar{display:none;}
+
 /* ── HEADER ── */
-.header{padding:calc(env(safe-area-inset-top,16px) + 16px) 20px 12px;background:var(--bg);}
-.header-row{display:flex;align-items:center;justify-content:space-between;}
-.header h1{font-size:28px;font-weight:800;letter-spacing:-.5px;color:var(--text);}
-.header-actions{display:flex;gap:10px;align-items:center;}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,box-shadow .15s;}
-.icon-btn:active{transform:scale(.92);box-shadow:none;}
+.hd{
+  flex-shrink:0;
+  background:var(--bg);
+  padding:14px 14px 10px;
+}
+.hd-row{display:flex;align-items:center;gap:10px;}
+.hd-title{font-size:26px;font-weight:800;letter-spacing:-.5px;flex:1;}
+.hd-sub{font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hd-back{
+  width:36px;height:36px;
+  border-radius:var(--rx);
+  border:none;background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+.hd-btn{
+  width:36px;height:36px;
+  border-radius:var(--rx);
+  border:none;background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  color:var(--text);
+}
+.hd-btn:active,.hd-back:active{opacity:.6;}
+
 /* ── SEARCH ── */
-.search-wrap{padding:8px 16px 4px;position:relative;}
-.search-wrap input{width:100%;padding:12px 16px 12px 44px;border-radius:var(--r-sm);border:none;background:var(--card);font-family:'Inter',sans-serif;font-size:15px;color:var(--text);box-shadow:var(--shadow-sm);outline:none;transition:box-shadow .2s;}
-.search-wrap input:focus{box-shadow:0 0 0 2px var(--teal);}
-.search-wrap .search-ic{position:absolute;left:28px;top:50%;transform:translateY(-50%);color:var(--sub);pointer-events:none;}
-/* ── FILTER CHIPS ── */
-.chips{display:flex;gap:10px;padding:12px 16px 4px;overflow-x:auto;}
+.search-box{
+  margin:0 14px 12px;
+  position:relative;
+  flex-shrink:0;
+}
+.search-box input{
+  width:100%;
+  padding:11px 14px 11px 40px;
+  border-radius:var(--rs);
+  border:1.5px solid var(--border);
+  background:var(--card);
+  font-family:'Inter',sans-serif;
+  font-size:15px;color:var(--text);
+  outline:none;
+  transition:border-color .15s;
+}
+.search-box input:focus{border-color:var(--teal);}
+.search-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--sub);pointer-events:none;}
+
+/* ── CHIPS ── */
+.chips{
+  display:flex;gap:8px;
+  padding:0 14px 12px;
+  overflow-x:auto;
+  flex-shrink:0;
+}
 .chips::-webkit-scrollbar{display:none;}
-.chip{display:flex;align-items:center;gap:6px;padding:10px 18px;border-radius:50px;border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s;}
-.chip:active{transform:scale(.95);}
-.chip.blue{background:var(--blue-bg);color:#2980C4;}
-.chip.blue.active{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(107,184,245,.45);}
-.chip.peach{background:var(--peach-bg);color:#D4703A;}
-.chip.peach.active{background:var(--peach);color:#fff;box-shadow:0 4px 14px rgba(255,176,133,.45);}
-.chip.teal{background:var(--teal-bg);color:var(--teal-dark);}
-.chip.teal.active{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(62,207,198,.45);}
-/* ── SECTION TITLE ── */
-.section-title{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.8px;padding:16px 0 10px;}
-/* ── PLACE CARDS ── */
-.place-card{background:var(--card);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
-.place-card:active{transform:scale(.98);box-shadow:none;}
-.place-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
-.place-icon img{width:100%;height:100%;object-fit:cover;border-radius:16px;}
-.place-info{flex:1;min-width:0;}
-.place-name{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px;}
-.place-count{font-size:13px;color:var(--sub);font-weight:500;}
-.place-chevron{color:var(--sub);}
-.place-card .actions-row{display:flex;gap:6px;}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 16px;
+  border-radius:50px;border:none;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  background:var(--card);color:var(--sub);
+  border:1.5px solid var(--border);
+  transition:all .15s;
+}
+.chip.on{border-color:transparent;color:#fff;}
+.chip.on.blue{background:var(--blue);}
+.chip.on.peach{background:var(--peach);}
+.chip.on.teal{background:var(--teal);}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.stat{background:var(--card);border-radius:var(--r);padding:14px 10px;text-align:center;border:1.5px solid var(--border);}
+.stat-n{font-size:22px;font-weight:800;color:var(--text);}
+.stat-l{font-size:11px;font-weight:600;color:var(--sub);margin-top:2px;}
+
+/* ── SECTION LABEL ── */
+.sec{font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;}
+
+/* ── PLACE CARD ── */
+.place-card{
+  background:var(--card);
+  border-radius:var(--r);
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:10px;
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  transition:opacity .1s;
+}
+.place-card:active{opacity:.7;}
+.place-icon{
+  width:50px;height:50px;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;overflow:hidden;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+}
+.place-icon img{width:100%;height:100%;object-fit:cover;}
+.place-name{font-size:16px;font-weight:700;}
+.place-meta{font-size:13px;color:var(--sub);margin-top:2px;}
+.chevron{color:var(--border);margin-left:auto;flex-shrink:0;}
+
 /* ── BOX GRID ── */
-.box-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:8px;}
-.box-card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;}
-.box-card:active{transform:scale(.96);box-shadow:none;}
-.box-img{width:100%;aspect-ratio:1/1;background:linear-gradient(135deg,var(--blue-bg),var(--teal-bg));display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.box-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.box-card{
+  background:var(--card);
+  border-radius:var(--r);
+  overflow:hidden;
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  transition:opacity .1s;
+}
+.box-card:active{opacity:.7;}
+.box-img{
+  width:100%;aspect-ratio:1;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
 .box-img img{width:100%;height:100%;object-fit:cover;}
 .box-info{padding:10px 12px 12px;}
-.box-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.box-count{font-size:12px;color:var(--sub);font-weight:500;}
-.box-badge{position:absolute;top:8px;right:8px;background:var(--teal);color:#fff;border-radius:50px;padding:2px 8px;font-size:11px;font-weight:700;}
-/* ── ITEM LIST ── */
-.item-card{background:var(--card);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s;}
-.item-card:active{transform:scale(.98);}
-.item-thumb{width:54px;height:54px;border-radius:12px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.box-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.box-meta{font-size:12px;color:var(--sub);margin-top:2px;}
+
+/* ── ITEM ROW ── */
+.item-row{
+  background:var(--card);
+  border-radius:var(--rs);
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:8px;
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  transition:opacity .1s;
+}
+.item-row:active{opacity:.7;}
+.item-thumb{
+  width:50px;height:50px;
+  border-radius:10px;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0;
+  border:1.5px solid var(--border);
+}
 .item-thumb img{width:100%;height:100%;object-fit:cover;}
-.item-info{flex:1;min-width:0;}
-.item-name{font-size:16px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.item-desc{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.item-qty{background:var(--blue-bg);color:#2980C4;border-radius:50px;padding:3px 10px;font-size:12px;font-weight:700;flex-shrink:0;}
-/* ── BACK HEADER ── */
-.back-header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,16px) + 12px) 16px 10px;}
-.back-btn{width:38px;height:38px;border-radius:12px;border:none;background:var(--card);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s;}
-.back-btn:active{transform:scale(.9);}
-.back-title{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-/* ── FAB ── */
-.fab{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);right:20px;width:58px;height:58px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--teal),#2EB8AF);box-shadow:0 6px 20px rgba(62,207,198,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100;transition:transform .2s,box-shadow .2s;color:#fff;}
-.fab:active{transform:scale(.9);box-shadow:0 2px 10px rgba(62,207,198,.3);}
-/* ── BOTTOM NAV ── */
-.bottom-nav{height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--card);display:flex;align-items:flex-start;border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.06);position:relative;z-index:200;}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 4px;cursor:pointer;gap:4px;border:none;background:none;transition:transform .15s;}
-.nav-item:active{transform:scale(.9);}
-.nav-label{font-size:10px;font-weight:600;color:var(--sub);transition:color .2s;}
-.nav-icon-wrap{transition:color .2s;}
-.nav-item.active .nav-label{color:var(--teal);}
-.nav-item.active .nav-icon-wrap{color:var(--teal);}
-.nav-item .nav-icon-wrap{color:var(--sub);}
-.nav-scanner{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 4px 16px rgba(62,207,198,.5);color:#fff;}
-/* ── MODAL ── */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s;}
-.modal-overlay.open{opacity:1;pointer-events:all;}
-.modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:8px 20px calc(var(--safe-b) + 24px);transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);}
-.modal-overlay.open .modal{transform:translateY(0);}
-.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px;}
-.modal h2{font-size:20px;font-weight:800;margin-bottom:20px;}
-/* ── FORM ── */
-.form-group{margin-bottom:16px;}
-.form-label{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:6px;display:block;}
-.form-input{width:100%;padding:13px 16px;border-radius:var(--r-sm);border:2px solid var(--border);background:var(--bg);font-family:'Inter',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;}
-.form-input:focus{border-color:var(--teal);}
-textarea.form-input{resize:none;min-height:80px;}
-.form-img-upload{width:100%;height:120px;border-radius:var(--r-sm);border:2px dashed var(--border);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--sub);transition:border-color .2s;overflow:hidden;position:relative;}
-.form-img-upload:hover{border-color:var(--teal);}
-.form-img-upload img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
-.form-img-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.form-img-label{font-size:13px;font-weight:600;position:relative;z-index:1;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:8px;}
-/* ── BUTTONS ── */
-.btn{width:100%;padding:15px;border-radius:var(--r-sm);border:none;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;}
-.btn:active{transform:scale(.97);}
-.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;box-shadow:0 4px 16px rgba(62,207,198,.4);}
-.btn-danger{background:var(--danger);color:#fff;margin-top:10px;}
-.btn-secondary{background:var(--bg);color:var(--text);border:2px solid var(--border);}
-/* ── EMPTY STATE ── */
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;color:var(--sub);text-align:center;}
-.empty-icon{width:80px;height:80px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
-.empty h3{font-size:18px;font-weight:700;color:var(--text);}
-.empty p{font-size:14px;line-height:1.5;}
-/* ── SCANNER ── */
-.scanner-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:20px;}
-#scanner-video{width:100%;max-width:340px;border-radius:var(--r);object-fit:cover;aspect-ratio:1/1;background:#000;}
-.scanner-frame{position:relative;width:100%;max-width:340px;}
-.scanner-corners{position:absolute;inset:0;pointer-events:none;}
-.scanner-result{background:var(--card);border-radius:var(--r-sm);padding:14px 18px;width:100%;max-width:340px;box-shadow:var(--shadow-sm);}
-/* ── SETTINGS ── */
-.settings-section{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:16px;}
-.settings-item{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border);}
-.settings-item:last-child{border-bottom:none;}
-.settings-item:active{background:var(--bg);}
-.settings-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.settings-text{flex:1;}
-.settings-label{font-size:15px;font-weight:600;}
-.settings-sub{font-size:12px;color:var(--sub);margin-top:2px;}
-/* ── COLOR PICKER ── */
-.color-row{display:flex;gap:10px;flex-wrap:wrap;padding:4px 0;}
-.color-dot{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .2s;}
-.color-dot.selected{border-color:var(--text);transform:scale(1.1);}
-/* ── SWIPE ACTIONS ── */
-.swipe-wrap{position:relative;overflow:hidden;border-radius:var(--r-sm);margin-bottom:10px;}
-.swipe-actions{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:0;}
-.swipe-btn{width:64px;height:100%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;font-weight:700;flex-direction:column;gap:4px;}
-.swipe-btn.edit{background:#5B9BD5;}
-.swipe-btn.delete{background:var(--danger);}
-/* ── TOAST ── */
-.toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-b) + 20px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.item-name{font-size:15px;font-weight:600;}
+.item-meta{font-size:12px;color:var(--sub);margin-top:2px;}
+.item-qty{
+  margin-left:auto;flex-shrink:0;
+  background:var(--blue-light);color:var(--blue);
+  border-radius:50px;padding:3px 10px;
+  font-size:12px;font-weight:700;
+}
+
 /* ── ITEM DETAIL ── */
-.item-detail-img{width:100%;aspect-ratio:4/3;background:var(--blue-bg);border-radius:var(--r);overflow:hidden;margin-bottom:16px;display:flex;align-items:center;justify-content:center;}
-.item-detail-img img{width:100%;height:100%;object-fit:cover;}
-.detail-tag{display:inline-flex;align-items:center;gap:6px;background:var(--teal-bg);color:var(--teal-dark);padding:6px 14px;border-radius:50px;font-size:13px;font-weight:600;margin-right:8px;margin-bottom:8px;}
-/* ── RIPPLE ── */
-@keyframes ripple{to{transform:scale(4);opacity:0;}}
-.ripple-effect{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);animation:ripple .6s linear;pointer-events:none;transform:scale(0);}
-/* ── ANIMATIONS ── */
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
-@keyframes popIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
-@keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
-.animate-in{animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both;}
-.animate-in-delay{animation:fadeUp .4s .1s cubic-bezier(.4,0,.2,1) both;}
-.animate-in-delay2{animation:fadeUp .4s .2s cubic-bezier(.4,0,.2,1) both;}
-.pop-in{animation:popIn .3s cubic-bezier(.4,0,.2,1) both;}
-/* ── QR BADGE ── */
-.qr-btn{width:34px;height:34px;border-radius:10px;background:var(--teal-bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--teal-dark);transition:transform .15s;}
-.qr-btn:active{transform:scale(.9);}
-/* ── STATS ROW ── */
-.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
-.stat-card{background:var(--card);border-radius:var(--r-sm);padding:14px 10px;text-align:center;box-shadow:var(--shadow-sm);}
-.stat-num{font-size:24px;font-weight:800;color:var(--text);}
-.stat-label{font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;}
-/* ── PLACE COLORS ── */
-.c1{background:linear-gradient(135deg,#6BB8F5,#A8D8F8);}
-.c2{background:linear-gradient(135deg,#FFB085,#FFD4A8);}
-.c3{background:linear-gradient(135deg,#3ECFC6,#7AE8E2);}
-.c4{background:linear-gradient(135deg,#B8A9F5,#D4C8F8);}
-.c5{background:linear-gradient(135deg,#F5A8C8,#F8C8D8);}
-.c6{background:linear-gradient(135deg,#A8F5B0,#C8F8CC);}
+.det-img{
+  width:100%;aspect-ratio:4/3;
+  background:var(--bg);border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;margin-bottom:14px;
+  border:1.5px solid var(--border);
+}
+.det-img img{width:100%;height:100%;object-fit:cover;}
+.det-title{font-size:22px;font-weight:800;margin-bottom:8px;}
+.det-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--teal-light);color:var(--teal);
+  padding:5px 12px;border-radius:50px;
+  font-size:12px;font-weight:700;margin-right:6px;margin-bottom:6px;
+}
+.det-block{
+  background:var(--card);border-radius:var(--rs);
+  padding:14px 16px;margin-bottom:10px;
+  border:1.5px solid var(--border);
+}
+.det-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;}
+.det-val{font-size:15px;font-weight:500;line-height:1.5;}
+
+/* ── EMPTY ── */
+.empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:60px 20px;
+  gap:10px;text-align:center;
+}
+.empty-ic{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--bg);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:4px;
+}
+.empty h3{font-size:17px;font-weight:700;}
+.empty p{font-size:14px;color:var(--sub);line-height:1.5;}
+
+/* ── NAV ── */
+.nav{
+  height:calc(var(--nav) + var(--pb));
+  padding-bottom:var(--pb);
+  background:var(--card);
+  border-top:1.5px solid var(--border);
+  display:flex;
+  flex-shrink:0;
+  z-index:200;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:4px;border:none;background:none;
+  cursor:pointer;padding:10px 4px 0;
+  color:var(--sub);
+  transition:color .15s;
+}
+.nav-item.on{color:var(--teal);}
+.nav-label{font-size:10px;font-weight:700;}
+.nav-scan{
+  width:48px;height:48px;border-radius:14px;
+  background:var(--teal);
+  display:flex;align-items:center;justify-content:center;
+  margin-top:-18px;color:#fff;
+  box-shadow:0 4px 12px rgba(45,197,187,.35);
+}
+.nav-item:active{opacity:.6;}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;
+  bottom:calc(var(--nav) + var(--pb) + 14px);
+  right:14px;
+  width:52px;height:52px;
+  border-radius:16px;
+  border:none;background:var(--teal);
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:100;
+  box-shadow:0 4px 14px rgba(45,197,187,.4);
+  transition:opacity .1s;
+}
+.fab:active{opacity:.7;}
+#fab{display:none;}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.4);
+  z-index:500;
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.overlay.on{opacity:1;pointer-events:all;}
+.sheet{
+  background:var(--card);
+  border-radius:20px 20px 0 0;
+  width:100%;
+  max-height:92vh;
+  overflow-y:auto;
+  padding:0 18px calc(var(--pb) + 20px);
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.sheet::-webkit-scrollbar{display:none;}
+.overlay.on .sheet{transform:translateY(0);}
+.handle{width:36px;height:4px;background:var(--border);border-radius:4px;margin:12px auto 18px;}
+.sheet h2{font-size:19px;font-weight:800;margin-bottom:18px;}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px;}
+.fl{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px;}
+.fi{
+  width:100%;padding:12px 14px;
+  border-radius:var(--rs);
+  border:1.5px solid var(--border);
+  background:var(--bg);
+  font-family:'Inter',sans-serif;font-size:15px;color:var(--text);
+  outline:none;transition:border-color .15s;
+}
+.fi:focus{border-color:var(--teal);}
+textarea.fi{resize:none;min-height:72px;}
+.img-up{
+  width:100%;height:130px;
+  border-radius:var(--rs);
+  border:1.5px dashed var(--border);
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:6px;cursor:pointer;color:var(--sub);
+  position:relative;overflow:hidden;
+  transition:border-color .15s;
+}
+.img-up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.img-up-label{
+  font-size:12px;font-weight:700;
+  position:relative;z-index:1;
+  background:rgba(255,255,255,.9);
+  padding:4px 12px;border-radius:6px;
+}
+.img-up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+
+/* ── BUTTONS ── */
+.btn{
+  width:100%;padding:14px;
+  border-radius:var(--rs);border:none;
+  font-family:'Inter',sans-serif;font-size:16px;font-weight:700;
+  cursor:pointer;transition:opacity .1s;
+  margin-bottom:8px;
+}
+.btn:active{opacity:.75;}
+.btn-teal{background:var(--teal);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-gray{background:var(--bg);color:var(--sub);border:1.5px solid var(--border);}
+
+/* ── SETTINGS ── */
+.set-sec{background:var(--card);border-radius:var(--r);overflow:hidden;border:1.5px solid var(--border);margin-bottom:14px;}
+.set-row{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .1s;
+}
+.set-row:last-child{border-bottom:none;}
+.set-row:active{background:var(--bg);}
+.set-ic{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.set-name{font-size:15px;font-weight:600;}
+.set-desc{font-size:12px;color:var(--sub);margin-top:1px;}
+
+/* ── SCANNER ── */
+.scan-wrap{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:20px;
+}
+#scan-video{
+  width:100%;max-width:320px;border-radius:var(--r);
+  aspect-ratio:1;object-fit:cover;background:#000;
+  border:2px solid var(--border);
+}
+.scan-result{
+  width:100%;max-width:320px;
+  background:var(--card);border-radius:var(--rs);
+  padding:14px 16px;border:1.5px solid var(--border);
+  display:none;
+}
+
+/* ── COLOR DOTS ── */
+.cdots{display:flex;gap:10px;flex-wrap:wrap;}
+.cdot{
+  width:34px;height:34px;border-radius:50%;
+  cursor:pointer;border:3px solid transparent;
+  transition:transform .1s;
+}
+.cdot.on{border-color:var(--text);transform:scale(1.15);}
+
+/* ── QR ── */
+.qr-wrap{display:flex;justify-content:center;margin:16px 0;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;
+  bottom:calc(var(--nav) + var(--pb) + 14px);
+  left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--text);color:#fff;
+  padding:10px 22px;border-radius:50px;
+  font-size:14px;font-weight:600;
+  z-index:9999;opacity:0;
+  transition:opacity .2s,transform .2s;
+  white-space:nowrap;pointer-events:none;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── SEARCH SCREEN ── */
+#screen-search{background:var(--bg);}
+
+/* ── BOX QR INFO ── */
+.qr-info{
+  background:var(--card);border-radius:var(--rs);
+  padding:12px 14px;margin-bottom:14px;
+  border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.qr-id{font-size:12px;font-family:monospace;color:var(--sub);word-break:break-all;}
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div id="app">
+  <!-- STATUS BAR -->
+  <div class="statusbar" id="statusbar"></div>
 
-<!-- ══ SCREEN: HOME ══ -->
-<div class="screen" id="screen-home">
-  <div class="header animate-in">
-    <div class="header-row">
-      <h1>Мои вещи</h1>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="toggleSearch()" id="search-toggle-btn"><i data-lucide="search" width="20" height="20"></i></button>
-        <button class="icon-btn" onclick="openAddPlace()"><i data-lucide="plus" width="20" height="20"></i></button>
+  <!-- SCREENS -->
+  <div id="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="hd">
+        <div class="hd-row">
+          <span class="hd-title">Мои вещи</span>
+          <button class="hd-btn" id="search-open-btn" onclick="openSearch()">
+            <i data-lucide="search" width="18" height="18"></i>
+          </button>
+          <button class="hd-btn" onclick="sheetOpen('sheet-place',null)">
+            <i data-lucide="plus" width="18" height="18"></i>
+          </button>
+        </div>
+      </div>
+      <div class="chips">
+        <button class="chip on blue" data-f="all" onclick="setFilter(this,'all')">
+          <i data-lucide="layout-grid" width="14" height="14"></i>Все вещи
+        </button>
+        <button class="chip teal" data-f="boxes" onclick="setFilter(this,'boxes')">
+          <i data-lucide="box" width="14" height="14"></i>Коробки
+        </button>
+        <button class="chip peach" data-f="places" onclick="setFilter(this,'places')">
+          <i data-lucide="map-pin" width="14" height="14"></i>Места
+        </button>
+      </div>
+      <div class="body" id="home-body"></div>
+    </div>
+
+    <!-- PLACE -->
+    <div class="screen" id="screen-place">
+      <div class="hd">
+        <div class="hd-row">
+          <button class="hd-back" onclick="pop()">
+            <i data-lucide="chevron-left" width="20" height="20"></i>
+          </button>
+          <span class="hd-sub" id="place-title"></span>
+          <button class="hd-btn" onclick="sheetOpen('sheet-place',state.placeId)">
+            <i data-lucide="pencil" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+      <div class="body" id="place-body"></div>
+    </div>
+
+    <!-- BOX -->
+    <div class="screen" id="screen-box">
+      <div class="hd">
+        <div class="hd-row">
+          <button class="hd-back" onclick="pop()">
+            <i data-lucide="chevron-left" width="20" height="20"></i>
+          </button>
+          <span class="hd-sub" id="box-title"></span>
+          <button class="hd-btn" onclick="sheetOpen('sheet-box',state.boxId)">
+            <i data-lucide="pencil" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+      <div class="body" id="box-body"></div>
+    </div>
+
+    <!-- ITEM DETAIL -->
+    <div class="screen" id="screen-item">
+      <div class="hd">
+        <div class="hd-row">
+          <button class="hd-back" onclick="pop()">
+            <i data-lucide="chevron-left" width="20" height="20"></i>
+          </button>
+          <span class="hd-sub" id="item-title"></span>
+          <button class="hd-btn" onclick="sheetOpen('sheet-item',state.itemId)">
+            <i data-lucide="pencil" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+      <div class="body" id="item-body"></div>
+    </div>
+
+    <!-- SCANNER TAB -->
+    <div class="screen" id="screen-scanner">
+      <div class="hd">
+        <div class="hd-row"><span class="hd-title">Сканер</span></div>
+      </div>
+      <div class="scan-wrap">
+        <video id="scan-video" playsinline autoplay muted></video>
+        <p style="font-size:14px;color:var(--sub);text-align:center;">
+          Наведите на QR-код коробки
+        </p>
+        <div class="scan-result" id="scan-result">
+          <div style="font-size:12px;color:var(--sub);margin-bottom:4px;">Найдено</div>
+          <div id="scan-name" style="font-size:17px;font-weight:700;"></div>
+          <div id="scan-sub" style="font-size:13px;color:var(--sub);margin-top:4px;"></div>
+        </div>
+        <button class="btn btn-teal" id="scan-start" onclick="scanStart()" style="width:100%;max-width:320px;">
+          Включить камеру
+        </button>
+        <button class="btn btn-gray" id="scan-stop" onclick="scanStop()" style="display:none;width:100%;max-width:320px;">
+          Остановить
+        </button>
       </div>
     </div>
-  </div>
-  <div class="search-wrap animate-in-delay" id="search-wrap" style="display:none;">
-    <span class="search-ic"><i data-lucide="search" width="18" height="18"></i></span>
-    <input type="text" id="search-input" placeholder="Поиск вещей..." oninput="handleSearch(this.value)"/>
-  </div>
-  <div class="chips animate-in-delay" id="filter-chips">
-    <button class="chip blue active" onclick="setFilter('all',this)"><i data-lucide="layout-grid" width="16" height="16"></i>Все вещи</button>
-    <button class="chip peach" onclick="setFilter('boxes',this)"><i data-lucide="box" width="16" height="16"></i>Коробки</button>
-    <button class="chip teal" onclick="setFilter('places',this)"><i data-lucide="map-pin" width="16" height="16"></i>Места</button>
-  </div>
-  <div class="screen-body" id="home-body">
-    <!-- Stats -->
-    <div class="stats-row animate-in-delay" id="stats-row"></div>
-    <!-- Content changes by filter -->
-    <div class="section-title" id="home-section-title">Места</div>
-    <div id="home-content"></div>
-  </div>
-  <!-- Search results overlay -->
-  <div id="search-results" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:50;overflow-y:auto;padding:0 16px 120px;padding-top:calc(env(safe-area-inset-top,16px)+130px);">
-    <div class="section-title">Результаты поиска</div>
-    <div id="search-results-list"></div>
-  </div>
-</div>
 
-<!-- ══ SCREEN: PLACE ══ -->
-<div class="screen hidden" id="screen-place">
-  <div class="back-header">
-    <button class="back-btn" onclick="goBack('screen-home','screen-place')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
-    <span class="back-title" id="place-title">Место</span>
-    <button class="icon-btn" onclick="openEditCurrentPlace()"><i data-lucide="settings-2" width="18" height="18"></i></button>
-  </div>
-  <div class="screen-body" id="place-body">
-    <div class="section-title">Коробки</div>
-    <div class="box-grid" id="boxes-grid"></div>
-  </div>
-  <button class="fab" onclick="openAddBox()"><i data-lucide="plus" width="26" height="26"></i></button>
-</div>
-
-<!-- ══ SCREEN: BOX ══ -->
-<div class="screen hidden" id="screen-box">
-  <div class="back-header">
-    <button class="back-btn" onclick="goBack('screen-place','screen-box')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
-    <span class="back-title" id="box-title">Коробка</span>
-    <button class="icon-btn" onclick="openEditCurrentBox()"><i data-lucide="settings-2" width="18" height="18"></i></button>
-  </div>
-  <div class="screen-body">
-    <div id="box-qr-section" style="margin-bottom:16px;"></div>
-    <div class="section-title">Вещи</div>
-    <div id="items-list"></div>
-  </div>
-  <button class="fab" onclick="openAddItem()"><i data-lucide="plus" width="26" height="26"></i></button>
-</div>
-
-<!-- ══ SCREEN: ITEM DETAIL ══ -->
-<div class="screen hidden" id="screen-item">
-  <div class="back-header">
-    <button class="back-btn" onclick="goBack('screen-box','screen-item')"><i data-lucide="chevron-left" width="22" height="22"></i></button>
-    <span class="back-title" id="item-detail-title">Вещь</span>
-    <button class="icon-btn" onclick="openEditCurrentItem()"><i data-lucide="pencil" width="18" height="18"></i></button>
-  </div>
-  <div class="screen-body" id="item-detail-body"></div>
-</div>
-
-<!-- ══ SCREEN: SCANNER ══ -->
-<div class="screen hidden" id="screen-scanner">
-  <div class="header">
-    <div class="header-row"><h1>Сканер</h1></div>
-  </div>
-  <div class="scanner-wrap">
-    <div class="scanner-frame">
-      <video id="scanner-video" playsinline autoplay muted></video>
-      <canvas id="scanner-canvas" style="display:none;"></canvas>
+    <!-- SETTINGS TAB -->
+    <div class="screen" id="screen-settings">
+      <div class="hd">
+        <div class="hd-row"><span class="hd-title">Настройки</span></div>
+      </div>
+      <div class="body">
+        <div class="sec">Данные</div>
+        <div class="set-sec">
+          <div class="set-row" onclick="doExport()">
+            <div class="set-ic" style="background:var(--teal-light);color:var(--teal);">
+              <i data-lucide="download" width="18" height="18"></i>
+            </div>
+            <div>
+              <div class="set-name">Сохранить данные</div>
+              <div class="set-desc">Скачать ZIP-архив со всеми данными</div>
+            </div>
+            <i data-lucide="chevron-right" width="16" height="16" color="var(--border)" style="margin-left:auto;"></i>
+          </div>
+          <div class="set-row" onclick="document.getElementById('imp-file').click()">
+            <div class="set-ic" style="background:var(--blue-light);color:var(--blue);">
+              <i data-lucide="upload" width="18" height="18"></i>
+            </div>
+            <div>
+              <div class="set-name">Загрузить данные</div>
+              <div class="set-desc">Восстановить из ZIP-архива</div>
+            </div>
+            <i data-lucide="chevron-right" width="16" height="16" color="var(--border)" style="margin-left:auto;"></i>
+          </div>
+          <input type="file" id="imp-file" accept=".zip" style="display:none;" onchange="doImport(this)"/>
+        </div>
+        <div class="sec">Опасная зона</div>
+        <div class="set-sec">
+          <div class="set-row" onclick="doClear()">
+            <div class="set-ic" style="background:var(--red-light);color:var(--red);">
+              <i data-lucide="trash-2" width="18" height="18"></i>
+            </div>
+            <div>
+              <div class="set-name">Очистить все данные</div>
+              <div class="set-desc">Удалить все места, коробки и вещи</div>
+            </div>
+            <i data-lucide="chevron-right" width="16" height="16" color="var(--border)" style="margin-left:auto;"></i>
+          </div>
+        </div>
+        <div class="sec">О приложении</div>
+        <div class="set-sec">
+          <div class="set-row" style="cursor:default;">
+            <div class="set-ic" style="background:var(--teal-light);color:var(--teal);">
+              <i data-lucide="info" width="18" height="18"></i>
+            </div>
+            <div>
+              <div class="set-name">Мои вещи</div>
+              <div class="set-desc">Версия 2.0 — всё на LocalStorage</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <p style="color:var(--sub);font-size:14px;text-align:center;">Наведите камеру на QR-код коробки</p>
-    <div class="scanner-result" id="scanner-result" style="display:none;">
-      <div style="font-size:13px;color:var(--sub);margin-bottom:4px;">Найдено:</div>
-      <div id="scanner-result-text" style="font-weight:700;font-size:16px;"></div>
-      <div id="scanner-result-sub" style="font-size:13px;color:var(--sub);margin-top:4px;"></div>
+
+    <!-- SEARCH -->
+    <div class="screen" id="screen-search">
+      <div class="hd">
+        <div class="hd-row">
+          <button class="hd-back" onclick="pop()">
+            <i data-lucide="chevron-left" width="20" height="20"></i>
+          </button>
+          <div class="search-box" style="margin:0;flex:1;">
+            <span class="search-ic"><i data-lucide="search" width="16" height="16"></i></span>
+            <input id="search-inp" type="text" placeholder="Поиск по всем вещам..." oninput="doSearch(this.value)" autofocus/>
+          </div>
+        </div>
+      </div>
+      <div class="body" id="search-body">
+        <div class="empty">
+          <div class="empty-ic"><i data-lucide="search" width="30" height="30" color="var(--sub)"></i></div>
+          <h3>Начните вводить</h3>
+          <p>Поиск по названию, описанию и категории</p>
+        </div>
+      </div>
     </div>
-    <button class="btn btn-primary" id="start-scan-btn" onclick="startScanner()" style="width:100%;max-width:340px;">
-      <span style="display:flex;align-items:center;justify-content:center;gap:8px;"><i data-lucide="camera" width="18" height="18"></i>Включить камеру</span>
+
+  </div><!-- /screens -->
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="onFab()">
+    <i data-lucide="plus" width="24" height="24"></i>
+  </button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-item on" data-tab="home" onclick="switchTab('home')">
+      <i data-lucide="home" width="22" height="22"></i>
+      <span class="nav-label">Мои вещи</span>
     </button>
-    <button class="btn btn-secondary" id="stop-scan-btn" onclick="stopScanner()" style="display:none;width:100%;max-width:340px;">Стоп</button>
-  </div>
-</div>
+    <button class="nav-item" data-tab="scanner" onclick="switchTab('scanner')">
+      <div class="nav-scan"><i data-lucide="scan-line" width="22" height="22"></i></div>
+      <span class="nav-label" style="margin-top:6px;">Сканер</span>
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <i data-lucide="settings" width="22" height="22"></i>
+      <span class="nav-label">Настройки</span>
+    </button>
+  </nav>
 
-<!-- ══ SCREEN: SETTINGS ══ -->
-<div class="screen hidden" id="screen-settings">
-  <div class="header">
-    <div class="header-row"><h1>Настройки</h1></div>
-  </div>
-  <div class="screen-body">
-    <div class="section-title">Данные</div>
-    <div class="settings-section animate-in">
-      <div class="settings-item" onclick="exportData()">
-        <div class="settings-icon" style="background:var(--teal-bg);color:var(--teal-dark);"><i data-lucide="download" width="20" height="20"></i></div>
-        <div class="settings-text">
-          <div class="settings-label">Сохранить данные</div>
-          <div class="settings-sub">Скачать архив ZIP с вашими данными</div>
-        </div>
-        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── SHEETS ── -->
+
+  <!-- Place sheet -->
+  <div class="overlay" id="sheet-place" onclick="overlayClick(event,'sheet-place')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="sp-title">Новое место</h2>
+      <div class="fg">
+        <label class="fl">Название</label>
+        <input id="sp-name" class="fi" type="text" placeholder="Квартира, Дача, Гараж..."/>
       </div>
-      <div class="settings-item" onclick="document.getElementById('import-file').click()">
-        <div class="settings-icon" style="background:var(--blue-bg);color:#2980C4;"><i data-lucide="upload" width="20" height="20"></i></div>
-        <div class="settings-text">
-          <div class="settings-label">Загрузить данные</div>
-          <div class="settings-sub">Восстановить из ZIP-архива</div>
-        </div>
-        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+      <div class="fg">
+        <label class="fl">Цвет</label>
+        <div class="cdots" id="sp-colors"></div>
       </div>
-      <input type="file" id="import-file" accept=".zip" style="display:none;" onchange="importData(this)"/>
-    </div>
-    <div class="section-title">Приложение</div>
-    <div class="settings-section animate-in-delay">
-      <div class="settings-item" onclick="clearAllData()">
-        <div class="settings-icon" style="background:#FFE6E6;color:var(--danger);"><i data-lucide="trash-2" width="20" height="20"></i></div>
-        <div class="settings-text">
-          <div class="settings-label">Очистить все данные</div>
-          <div class="settings-sub">Удалить все места, коробки и вещи</div>
-        </div>
-        <i data-lucide="chevron-right" width="18" height="18" color="var(--sub)"></i>
+      <div class="fg">
+        <label class="fl">Фото (необязательно)</label>
+        <label class="img-up" id="sp-img-wrap">
+          <i data-lucide="image" width="26" height="26"></i>
+          <span class="img-up-label">Выбрать фото</span>
+          <input type="file" accept="image/*" onchange="imgPick(this,'sp-img-prev')"/>
+          <img id="sp-img-prev" style="display:none;"/>
+        </label>
       </div>
+      <button class="btn btn-teal" onclick="savePlace()">Сохранить</button>
+      <button class="btn btn-red" id="sp-del" style="display:none;" onclick="delPlace()">Удалить место</button>
+      <button class="btn btn-gray" onclick="sheetClose('sheet-place')">Отмена</button>
     </div>
-    <div class="section-title">О приложении</div>
-    <div class="settings-section animate-in-delay2">
-      <div class="settings-item">
-        <div class="settings-icon" style="background:var(--teal-bg);color:var(--teal-dark);"><i data-lucide="info" width="20" height="20"></i></div>
-        <div class="settings-text">
-          <div class="settings-label">Мои вещи</div>
-          <div class="settings-sub">Версия 1.0.0 — Organizer</div>
-        </div>
+  </div>
+
+  <!-- Box sheet -->
+  <div class="overlay" id="sheet-box" onclick="overlayClick(event,'sheet-box')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="sb-title">Новая коробка</h2>
+      <div class="fg">
+        <label class="fl">Название</label>
+        <input id="sb-name" class="fi" type="text" placeholder="Зимняя одежда, Инструменты..."/>
       </div>
+      <div class="fg">
+        <label class="fl">Описание</label>
+        <textarea id="sb-desc" class="fi" placeholder="Что внутри?"></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl">Фото коробки</label>
+        <label class="img-up" style="height:160px;" id="sb-img-wrap">
+          <i data-lucide="camera" width="30" height="30"></i>
+          <span class="img-up-label">Сфотографировать или выбрать</span>
+          <input type="file" accept="image/*" onchange="imgPick(this,'sb-img-prev')"/>
+          <img id="sb-img-prev" style="display:none;"/>
+        </label>
+      </div>
+      <button class="btn btn-teal" onclick="saveBox()">Сохранить</button>
+      <button class="btn btn-red" id="sb-del" style="display:none;" onclick="delBox()">Удалить коробку</button>
+      <button class="btn btn-gray" onclick="sheetClose('sheet-box')">Отмена</button>
     </div>
   </div>
-</div>
 
-<!-- ══ BOTTOM NAV ══ -->
-<nav class="bottom-nav" id="bottom-nav">
-  <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
-    <span class="nav-icon-wrap"><i data-lucide="home" width="22" height="22"></i></span>
-    <span class="nav-label">Мои вещи</span>
-  </button>
-  <button class="nav-item" data-tab="scanner" onclick="switchTab('scanner')">
-    <span class="nav-icon-wrap"><div class="nav-scanner"><i data-lucide="scan-line" width="24" height="24"></i></div></span>
-    <span class="nav-label" style="margin-top:4px;">Сканер</span>
-  </button>
-  <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
-    <span class="nav-icon-wrap"><i data-lucide="settings" width="22" height="22"></i></span>
-    <span class="nav-label">Настройки</span>
-  </button>
-</nav>
-
-<!-- ══ MODALS ══ -->
-
-<!-- Add/Edit Place -->
-<div class="modal-overlay" id="modal-place">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <h2 id="modal-place-title">Новое место</h2>
-    <div class="form-group">
-      <label class="form-label">Название места</label>
-      <input type="text" id="place-name-input" class="form-input" placeholder="Например: Квартира"/>
+  <!-- Item sheet -->
+  <div class="overlay" id="sheet-item" onclick="overlayClick(event,'sheet-item')">
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2 id="si-title">Новая вещь</h2>
+      <div class="fg">
+        <label class="fl">Название</label>
+        <input id="si-name" class="fi" type="text" placeholder="Название вещи"/>
+      </div>
+      <div class="fg">
+        <label class="fl">Описание</label>
+        <textarea id="si-desc" class="fi" placeholder="Подробности, состояние..."></textarea>
+      </div>
+      <div class="fg">
+        <label class="fl">Количество</label>
+        <input id="si-qty" class="fi" type="number" value="1" min="1"/>
+      </div>
+      <div class="fg">
+        <label class="fl">Категория</label>
+        <input id="si-cat" class="fi" type="text" placeholder="Одежда, Электроника, Книги..."/>
+      </div>
+      <div class="fg">
+        <label class="fl">Фото</label>
+        <label class="img-up" id="si-img-wrap">
+          <i data-lucide="image" width="26" height="26"></i>
+          <span class="img-up-label">Выбрать фото</span>
+          <input type="file" accept="image/*" onchange="imgPick(this,'si-img-prev')"/>
+          <img id="si-img-prev" style="display:none;"/>
+        </label>
+      </div>
+      <button class="btn btn-teal" onclick="saveItem()">Сохранить</button>
+      <button class="btn btn-red" id="si-del" style="display:none;" onclick="delItem()">Удалить вещь</button>
+      <button class="btn btn-gray" onclick="sheetClose('sheet-item')">Отмена</button>
     </div>
-    <div class="form-group">
-      <label class="form-label">Цвет иконки</label>
-      <div class="color-row" id="place-color-picker"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Фото (необязательно)</label>
-      <label class="form-img-upload" id="place-img-upload">
-        <i data-lucide="image" width="28" height="28"></i>
-        <span class="form-img-label">Загрузить фото</span>
-        <input type="file" accept="image/*" onchange="handlePlaceImg(this)"/>
-        <img id="place-img-preview" style="display:none;"/>
-      </label>
-    </div>
-    <button class="btn btn-primary" onclick="savePlace()">Сохранить место</button>
-    <button class="btn btn-danger" id="delete-place-btn" style="display:none;" onclick="deleteCurrentPlace()">Удалить место</button>
-    <button class="btn btn-secondary" onclick="closeModal('modal-place')" style="margin-top:10px;">Отмена</button>
   </div>
-</div>
 
-<!-- Add/Edit Box -->
-<div class="modal-overlay" id="modal-box">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <h2 id="modal-box-title">Новая коробка</h2>
-    <div class="form-group">
-      <label class="form-label">Название коробки</label>
-      <input type="text" id="box-name-input" class="form-input" placeholder="Например: Зимние вещи"/>
+  <!-- QR sheet -->
+  <div class="overlay" id="sheet-qr" onclick="overlayClick(event,'sheet-qr')">
+    <div class="sheet" style="text-align:center;">
+      <div class="handle"></div>
+      <h2>QR-код коробки</h2>
+      <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
+      <p id="qr-label" style="font-size:15px;font-weight:600;margin-bottom:4px;"></p>
+      <p id="qr-id-text" style="font-size:11px;color:var(--sub);margin-bottom:20px;font-family:monospace;word-break:break-all;padding:0 10px;"></p>
+      <button class="btn btn-teal" onclick="sheetClose('sheet-qr')">Закрыть</button>
     </div>
-    <div class="form-group">
-      <label class="form-label">Описание</label>
-      <textarea id="box-desc-input" class="form-input" placeholder="Что внутри?"></textarea>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Фото коробки</label>
-      <label class="form-img-upload" style="height:160px;" id="box-img-upload">
-        <i data-lucide="camera" width="32" height="32"></i>
-        <span class="form-img-label">Загрузить фото</span>
-        <input type="file" accept="image/*" onchange="handleBoxImg(this)"/>
-        <img id="box-img-preview" style="display:none;"/>
-      </label>
-    </div>
-    <button class="btn btn-primary" onclick="saveBox()">Сохранить коробку</button>
-    <button class="btn btn-danger" id="delete-box-btn" style="display:none;" onclick="deleteCurrentBox()">Удалить коробку</button>
-    <button class="btn btn-secondary" onclick="closeModal('modal-box')" style="margin-top:10px;">Отмена</button>
   </div>
-</div>
 
-<!-- Add/Edit Item -->
-<div class="modal-overlay" id="modal-item">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <h2 id="modal-item-title">Новая вещь</h2>
-    <div class="form-group">
-      <label class="form-label">Название</label>
-      <input type="text" id="item-name-input" class="form-input" placeholder="Название вещи"/>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Описание</label>
-      <textarea id="item-desc-input" class="form-input" placeholder="Описание, характеристики..."></textarea>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Количество</label>
-      <input type="number" id="item-qty-input" class="form-input" value="1" min="1"/>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Категория</label>
-      <input type="text" id="item-cat-input" class="form-input" placeholder="Одежда, Электроника..."/>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Фото</label>
-      <label class="form-img-upload" id="item-img-upload">
-        <i data-lucide="image" width="28" height="28"></i>
-        <span class="form-img-label">Загрузить фото</span>
-        <input type="file" accept="image/*" onchange="handleItemImg(this)"/>
-        <img id="item-img-preview" style="display:none;"/>
-      </label>
-    </div>
-    <button class="btn btn-primary" onclick="saveItem()">Сохранить вещь</button>
-    <button class="btn btn-danger" id="delete-item-btn" style="display:none;" onclick="deleteCurrentItem()">Удалить вещь</button>
-    <button class="btn btn-secondary" onclick="closeModal('modal-item')" style="margin-top:10px;">Отмена</button>
-  </div>
-</div>
-
-<!-- QR Modal -->
-<div class="modal-overlay" id="modal-qr">
-  <div class="modal" style="text-align:center;">
-    <div class="modal-handle"></div>
-    <h2>QR-код коробки</h2>
-    <div id="qr-code-display" style="display:flex;justify-content:center;margin:20px 0;"></div>
-    <p id="qr-code-label" style="color:var(--sub);font-size:14px;margin-bottom:20px;"></p>
-    <button class="btn btn-primary" onclick="closeModal('modal-qr')">Закрыть</button>
-  </div>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
+</div><!-- /app -->
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-// ══════════════════════════════════════════
-//  DATA
-// ══════════════════════════════════════════
-const COLORS=['c1','c2','c3','c4','c5','c6'];
-const COLOR_LABELS=['Голубой','Персиковый','Мятный','Лавандовый','Розовый','Зелёный'];
-let db={places:[]};
-let currentPlaceId=null,currentBoxId=null,currentItemId=null;
-let editingPlaceId=null,editingBoxId=null,editingItemId=null;
-let placeImgData=null,boxImgData=null,itemImgData=null;
-let selectedPlaceColor='c1';
-let scannerStream=null,scannerActive=false;
-let currentFilter='all';
+// ═══════════════════════════════════
+//  DB
+// ═══════════════════════════════════
+let db = {places:[]};
 
-function loadDB(){
-  try{const s=localStorage.getItem('myThingsDB');if(s)db=JSON.parse(s);}
-  catch(e){db={places:[]};}
-  if(!db.places)db.places=[];
+function dbLoad(){
+  try{ const s=localStorage.getItem('mvdb2'); if(s) db=JSON.parse(s); }
+  catch(e){ db={places:[]}; }
+  if(!db.places) db.places=[];
 }
-function saveDB(){
-  try{localStorage.setItem('myThingsDB',JSON.stringify(db));}
-  catch(e){showToast('Ошибка сохранения (мало памяти)');}
+function dbSave(){
+  try{ localStorage.setItem('mvdb2',JSON.stringify(db)); }
+  catch(e){ toast('Нет места для сохранения'); }
 }
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-// Default data
-function initDefaultData(){
-  if(db.places.length===0){
-    db.places=[
-      {id:uid(),name:'Квартира',color:'c1',img:null,boxes:[]},
-      {id:uid(),name:'Дача',color:'c2',img:null,boxes:[]},
-      {id:uid(),name:'Гараж',color:'c3',img:null,boxes:[]},
-      {id:uid(),name:'Балкон',color:'c4',img:null,boxes:[]},
-    ];
-    saveDB();
-  }
+function getPlace(id){ return db.places.find(p=>p.id===id); }
+function getBox(placeId,boxId){ const p=getPlace(placeId); return p?.(p.boxes||[]).find(b=>b.id===boxId):null; }
+function getItem(placeId,boxId,itemId){ const b=getBox(placeId,boxId); return b?(b.items||[]).find(i=>i.id===itemId):null; }
+
+// ═══════════════════════════════════
+//  NAVIGATION (stack-based)
+// ═══════════════════════════════════
+const state = { placeId:null, boxId:null, itemId:null };
+let navStack = ['home']; // tab-based root
+let currentTab = 'home';
+let currentFilter = 'all';
+
+// Map screen names to DOM ids
+const SCREEN = id => document.getElementById('screen-'+id);
+
+function push(screenName){
+  const prev = navStack[navStack.length-1];
+  navStack.push(screenName);
+  SCREEN(prev).classList.remove('active');
+  SCREEN(prev).classList.add('behind');
+  SCREEN(screenName).classList.add('active');
+  updateFab();
+  lucide.createIcons();
 }
 
-// ══════════════════════════════════════════
-//  NAVIGATION
-// ══════════════════════════════════════════
-let currentTab='home';
-let screenStack=['screen-home'];
+function pop(){
+  if(navStack.length<=1) return;
+  const cur = navStack.pop();
+  const prev = navStack[navStack.length-1];
+  SCREEN(cur).classList.remove('active');
+  SCREEN(cur).classList.remove('behind');
+  SCREEN(cur).style.transform=''; // reset
+  SCREEN(prev).classList.remove('behind');
+  SCREEN(prev).classList.add('active');
+  // Re-render previous
+  if(prev==='home') renderHome();
+  else if(prev==='place') renderPlace();
+  else if(prev==='box') renderBox();
+  else if(prev==='item') renderItemDetail();
+  updateFab();
+  lucide.createIcons();
+}
+
+function goTo(screenName, renderFn){
+  renderFn && renderFn();
+  push(screenName);
+}
+
+function updateFab(){
+  const cur = navStack[navStack.length-1];
+  const fab = document.getElementById('fab');
+  if(cur==='place'||cur==='box') fab.style.display='flex';
+  else fab.style.display='none';
+}
+
+function onFab(){
+  const cur = navStack[navStack.length-1];
+  if(cur==='place') sheetOpen('sheet-box', null);
+  else if(cur==='box') sheetOpen('sheet-item', null);
+}
 
 function switchTab(tab){
-  if(currentTab===tab)return;
-  stopScanner();
-  currentTab=tab;
-  document.querySelectorAll('.nav-item').forEach(n=>{
-    n.classList.toggle('active',n.dataset.tab===tab);
+  if(tab===currentTab && navStack[navStack.length-1]===tab) return;
+
+  // Stop scanner if leaving
+  if(currentTab==='scanner') scanStop();
+
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active','behind');
   });
-  const map={home:'screen-home',scanner:'screen-scanner',settings:'screen-settings'};
-  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
-  document.getElementById('screen-'+tab).classList.remove('hidden');
-  screenStack=[map[tab]];
-  if(tab==='home')renderHome();
+
+  currentTab = tab;
+  navStack = [tab];
+
+  SCREEN(tab).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on', n.dataset.tab===tab));
+
+  if(tab==='home') renderHome();
+  updateFab();
   lucide.createIcons();
 }
 
-function navigate(toId,fromId){
-  const from=document.getElementById(fromId);
-  const to=document.getElementById(toId);
-  from.classList.add('slide-left');
-  to.classList.remove('hidden');
-  screenStack.push(toId);
-}
+// ═══════════════════════════════════
+//  SHEETS
+// ═══════════════════════════════════
+// Temp image data per sheet
+let imgs = {place:null, box:null, item:null};
+let editIds = {place:null, box:null, item:null};
+let selColor = '#5BA4E5';
 
-function goBack(toId,fromId){
-  const from=document.getElementById(fromId);
-  const to=document.getElementById(toId);
-  from.classList.add('hidden');
-  from.classList.remove('slide-left');
-  to.classList.remove('slide-left');
-  screenStack.pop();
-  if(toId==='screen-home')renderHome();
-  else if(toId==='screen-place')renderPlace();
-  else if(toId==='screen-box')renderBox();
-  lucide.createIcons();
-}
+const COLORS_LIST = [
+  {hex:'#5BA4E5',cls:'blue'},
+  {hex:'#2DC5BB',cls:'teal'},
+  {hex:'#F0875A',cls:'peach'},
+  {hex:'#8B72D8',cls:'purple'},
+  {hex:'#E55050',cls:'red'},
+  {hex:'#4CAF7D',cls:'green'},
+];
 
-// ══════════════════════════════════════════
-//  RENDER HOME
-// ══════════════════════════════════════════
-function renderHome(){
-  renderStats();
-  const filter=currentFilter;
-  const title=document.getElementById('home-section-title');
-  const content=document.getElementById('home-content');
-  if(filter==='places'||filter==='all'){
-    title.textContent='Места';
-    content.innerHTML='';
-    if(db.places.length===0){
-      content.innerHTML=emptyState('map-pin','Нет мест','Добавьте первое место для хранения');
-      return;
-    }
-    db.places.forEach((p,i)=>{
-      const totalItems=p.boxes.reduce((a,b)=>a+(b.items||[]).length,0);
-      const el=document.createElement('div');
-      el.className='place-card animate-in';
-      el.style.animationDelay=(i*0.06)+'s';
-      el.innerHTML=`
-        <div class="place-icon ${p.color}" style="${p.img?'padding:0;':''}">
-          ${p.img?`<img src="${p.img}" alt="${p.name}"/>`:`<i data-lucide="${placeIcon(p.color)}" width="28" height="28" color="white"></i>`}
-        </div>
-        <div class="place-info">
-          <div class="place-name">${esc(p.name)}</div>
-          <div class="place-count">${p.boxes.length} коробок · ${totalItems} вещей</div>
-        </div>
-        <div class="place-chevron"><i data-lucide="chevron-right" width="20" height="20"></i></div>
-      `;
-      el.onclick=()=>openPlace(p.id);
-      content.appendChild(el);
-    });
-  } else if(filter==='boxes'){
-    title.textContent='Все коробки';
-    content.innerHTML='';
-    const grid=document.createElement('div');
-    grid.className='box-grid';
-    let hasBoxes=false;
-    db.places.forEach(p=>{
-      (p.boxes||[]).forEach((b,i)=>{
-        hasBoxes=true;
-        const el=document.createElement('div');
-        el.className='box-card animate-in pop-in';
-        el.style.animationDelay=(i*0.05)+'s';
-        el.innerHTML=`
-          <div class="box-img">${b.img?`<img src="${b.img}"/>`:`<i data-lucide="package" width="36" height="36" color="#3ECFC6"></i>`}</div>
-          <div class="box-info">
-            <div class="box-name">${esc(b.name)}</div>
-            <div class="box-count">${(b.items||[]).length} вещей</div>
-          </div>
-          <div class="box-badge">${esc(p.name.slice(0,6))}</div>
-        `;
-        el.onclick=()=>{currentPlaceId=p.id;currentBoxId=b.id;openBox();};
-        grid.appendChild(el);
-      });
-    });
-    if(!hasBoxes){content.innerHTML=emptyState('box','Нет коробок','Сначала создайте коробку в любом месте');}
-    else content.appendChild(grid);
+function sheetOpen(sheetId, editId){
+  if(sheetId==='sheet-place'){
+    editIds.place=editId;
+    imgs.place=null;
+    const p = editId ? getPlace(editId) : null;
+    document.getElementById('sp-title').textContent = p ? 'Редактировать место' : 'Новое место';
+    document.getElementById('sp-name').value = p ? p.name : '';
+    document.getElementById('sp-del').style.display = p ? 'block' : 'none';
+    selColor = p ? (p.color||'#5BA4E5') : '#5BA4E5';
+    renderColorDots();
+    const prev=document.getElementById('sp-img-prev');
+    if(p&&p.img){ prev.src=p.img; prev.style.display='block'; imgs.place=p.img; }
+    else{ prev.style.display='none'; }
   }
+  if(sheetId==='sheet-box'){
+    editIds.box=editId;
+    imgs.box=null;
+    const b = editId ? getBox(state.placeId, editId) : null;
+    document.getElementById('sb-title').textContent = b ? 'Редактировать коробку' : 'Новая коробка';
+    document.getElementById('sb-name').value = b ? b.name : '';
+    document.getElementById('sb-desc').value = b ? (b.desc||'') : '';
+    document.getElementById('sb-del').style.display = b ? 'block' : 'none';
+    const prev=document.getElementById('sb-img-prev');
+    if(b&&b.img){ prev.src=b.img; prev.style.display='block'; imgs.box=b.img; }
+    else{ prev.style.display='none'; }
+  }
+  if(sheetId==='sheet-item'){
+    editIds.item=editId;
+    imgs.item=null;
+    const it = editId ? getItem(state.placeId, state.boxId, editId) : null;
+    document.getElementById('si-title').textContent = it ? 'Редактировать вещь' : 'Новая вещь';
+    document.getElementById('si-name').value = it ? it.name : '';
+    document.getElementById('si-desc').value = it ? (it.desc||'') : '';
+    document.getElementById('si-qty').value = it ? (it.qty||1) : 1;
+    document.getElementById('si-cat').value = it ? (it.cat||'') : '';
+    document.getElementById('si-del').style.display = it ? 'block' : 'none';
+    const prev=document.getElementById('si-img-prev');
+    if(it&&it.img){ prev.src=it.img; prev.style.display='block'; imgs.item=it.img; }
+    else{ prev.style.display='none'; }
+  }
+  document.getElementById(sheetId).classList.add('on');
   lucide.createIcons();
 }
 
-function renderStats(){
-  const row=document.getElementById('stats-row');
-  const totalPlaces=db.places.length;
-  const totalBoxes=db.places.reduce((a,p)=>a+(p.boxes||[]).length,0);
-  const totalItems=db.places.reduce((a,p)=>a+(p.boxes||[]).reduce((b,bx)=>b+(bx.items||[]).length,0),0);
-  row.innerHTML=`
-    <div class="stat-card animate-in"><div class="stat-num">${totalPlaces}</div><div class="stat-label">Мест</div></div>
-    <div class="stat-card animate-in-delay"><div class="stat-num">${totalBoxes}</div><div class="stat-label">Коробок</div></div>
-    <div class="stat-card animate-in-delay2"><div class="stat-num">${totalItems}</div><div class="stat-label">Вещей</div></div>
-  `;
+function sheetClose(sheetId){
+  document.getElementById(sheetId).classList.remove('on');
 }
 
-function placeIcon(color){
-  const icons=['home','trees','car','wind','heart','leaf'];
-  return icons[COLORS.indexOf(color)]||'map-pin';
+function overlayClick(e, sheetId){
+  if(e.target===document.getElementById(sheetId)) sheetClose(sheetId);
 }
-function emptyState(icon,title,desc){
-  return `<div class="empty"><div class="empty-icon"><i data-lucide="${icon}" width="36" height="36" color="var(--sub)"></i></div><h3>${title}</h3><p>${desc}</p></div>`;
-}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-// ══════════════════════════════════════════
-//  FILTER
-// ══════════════════════════════════════════
-function setFilter(f,el){
+function imgPick(inp, prevId){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const prev=document.getElementById(prevId);
+    prev.src=e.target.result; prev.style.display='block';
+    if(prevId==='sp-img-prev') imgs.place=e.target.result;
+    if(prevId==='sb-img-prev') imgs.box=e.target.result;
+    if(prevId==='si-img-prev') imgs.item=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function renderColorDots(){
+  const wrap=document.getElementById('sp-colors');
+  wrap.innerHTML='';
+  COLORS_LIST.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='cdot'+(selColor===c.hex?' on':'');
+    d.style.background=c.hex;
+    d.onclick=()=>{ selColor=c.hex; renderColorDots(); };
+    wrap.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════
+//  PLACE CRUD
+// ═══════════════════════════════════
+function savePlace(){
+  const name=document.getElementById('sp-name').value.trim();
+  if(!name){ toast('Введите название'); return; }
+  if(editIds.place){
+    const p=getPlace(editIds.place);
+    if(p){ p.name=name; p.color=selColor; if(imgs.place!==null) p.img=imgs.place; }
+  } else {
+    db.places.push({id:uid(),name,color:selColor,img:imgs.place||null,boxes:[]});
+  }
+  dbSave(); sheetClose('sheet-place'); renderHome();
+  toast(editIds.place?'Место обновлено':'Место добавлено');
+  if(editIds.place){
+    document.getElementById('place-title').textContent=name;
+  }
+}
+
+function delPlace(){
+  if(!confirm('Удалить место и все коробки внутри?')) return;
+  db.places=db.places.filter(p=>p.id!==editIds.place);
+  dbSave(); sheetClose('sheet-place');
+  // Go back to home
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','behind'));
+  navStack=['home'];
+  SCREEN('home').classList.add('active');
+  currentTab='home';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on',n.dataset.tab==='home'));
+  renderHome(); updateFab(); lucide.createIcons();
+  toast('Место удалено');
+}
+
+// ═══════════════════════════════════
+//  BOX CRUD
+// ═══════════════════════════════════
+function saveBox(){
+  const name=document.getElementById('sb-name').value.trim();
+  const desc=document.getElementById('sb-desc').value.trim();
+  if(!name){ toast('Введите название'); return; }
+  const p=getPlace(state.placeId); if(!p) return;
+  if(editIds.box){
+    const b=getBox(state.placeId,editIds.box);
+    if(b){ b.name=name; b.desc=desc; if(imgs.box!==null) b.img=imgs.box; }
+  } else {
+    if(!p.boxes) p.boxes=[];
+    p.boxes.push({id:uid(),name,desc,img:imgs.box||null,items:[]});
+  }
+  dbSave(); sheetClose('sheet-box'); renderPlace();
+  if(editIds.box){ document.getElementById('box-title').textContent=name; renderBox(); }
+  toast(editIds.box?'Коробка обновлена':'Коробка добавлена');
+}
+
+function delBox(){
+  if(!confirm('Удалить коробку и все вещи внутри?')) return;
+  const p=getPlace(state.placeId); if(!p) return;
+  p.boxes=p.boxes.filter(b=>b.id!==editIds.box);
+  dbSave(); sheetClose('sheet-box'); pop();
+  toast('Коробка удалена');
+}
+
+// ═══════════════════════════════════
+//  ITEM CRUD
+// ═══════════════════════════════════
+function saveItem(){
+  const name=document.getElementById('si-name').value.trim();
+  const desc=document.getElementById('si-desc').value.trim();
+  const qty=parseInt(document.getElementById('si-qty').value)||1;
+  const cat=document.getElementById('si-cat').value.trim();
+  if(!name){ toast('Введите название'); return; }
+  const b=getBox(state.placeId,state.boxId); if(!b) return;
+  if(editIds.item){
+    const it=getItem(state.placeId,state.boxId,editIds.item);
+    if(it){ it.name=name; it.desc=desc; it.qty=qty; it.cat=cat; if(imgs.item!==null) it.img=imgs.item; }
+  } else {
+    if(!b.items) b.items=[];
+    b.items.push({id:uid(),name,desc,qty,cat,img:imgs.item||null});
+  }
+  dbSave(); sheetClose('sheet-item'); renderBox();
+  if(editIds.item){
+    document.getElementById('item-title').textContent=name;
+    renderItemDetail();
+  }
+  toast(editIds.item?'Вещь обновлена':'Вещь добавлена');
+}
+
+function delItem(){
+  if(!confirm('Удалить эту вещь?')) return;
+  const b=getBox(state.placeId,state.boxId); if(!b) return;
+  b.items=b.items.filter(i=>i.id!==editIds.item);
+  dbSave(); sheetClose('sheet-item'); pop();
+  toast('Вещь удалена');
+}
+
+// ═══════════════════════════════════
+//  RENDER HOME
+// ═══════════════════════════════════
+function renderHome(){
+  const body=document.getElementById('home-body');
+  // Stats
+  const tPlaces=db.places.length;
+  const tBoxes=db.places.reduce((a,p)=>a+(p.boxes||[]).length,0);
+  const tItems=db.places.reduce((a,p)=>a+(p.boxes||[]).reduce((b,bx)=>b+(bx.items||[]).length,0),0);
+
+  let html=`<div class="stats">
+    <div class="stat"><div class="stat-n">${tPlaces}</div><div class="stat-l">Мест</div></div>
+    <div class="stat"><div class="stat-n">${tBoxes}</div><div class="stat-l">Коробок</div></div>
+    <div class="stat"><div class="stat-n">${tItems}</div><div class="stat-l">Вещей</div></div>
+  </div>`;
+
+  if(currentFilter==='all'||currentFilter==='places'){
+    html+=`<div class="sec">Места</div>`;
+    if(db.places.length===0){
+      html+=emptyHTML('map-pin','Нет мест','Нажмите + чтобы добавить первое место');
+    } else {
+      db.places.forEach(p=>{
+        const boxes=(p.boxes||[]).length;
+        const items=(p.boxes||[]).reduce((a,b)=>a+(b.items||[]).length,0);
+        html+=`<div class="place-card" onclick="navPlace('${p.id}')">
+          <div class="place-icon">
+            ${p.img?`<img src="${p.img}" alt=""/>`:
+            `<i data-lucide="${placeIc(p.color)}" width="24" height="24" color="${p.color||'var(--teal)'}"></i>`}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="place-name">${x(p.name)}</div>
+            <div class="place-meta">${boxes} коробок · ${items} вещей</div>
+          </div>
+          <div class="chevron"><i data-lucide="chevron-right" width="18" height="18"></i></div>
+        </div>`;
+      });
+    }
+  }
+
+  if(currentFilter==='all'||currentFilter==='boxes'){
+    if(currentFilter==='all') html+=`<div class="sec" style="margin-top:8px;">Коробки</div>`;
+    else html+=`<div class="sec">Коробки</div>`;
+    const allBoxes=[];
+    db.places.forEach(p=>(p.boxes||[]).forEach(b=>allBoxes.push({p,b})));
+    if(allBoxes.length===0){
+      html+=emptyHTML('box','Нет коробок','Сначала создайте место и добавьте коробку');
+    } else {
+      html+=`<div class="box-grid">`;
+      allBoxes.forEach(({p,b})=>{
+        html+=`<div class="box-card" onclick="navBox('${p.id}','${b.id}')">
+          <div class="box-img">
+            ${b.img?`<img src="${b.img}" alt=""/>`:`<i data-lucide="package" width="36" height="36" color="var(--teal)"></i>`}
+          </div>
+          <div class="box-info">
+            <div class="box-name">${x(b.name)}</div>
+            <div class="box-meta">${x(p.name)} · ${(b.items||[]).length} вещей</div>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+    }
+  }
+
+  body.innerHTML=html;
+  lucide.createIcons();
+}
+
+function setFilter(el, f){
   currentFilter=f;
-  document.querySelectorAll('.chips .chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active');
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.classList.remove('on');
+    c.style.background=''; c.style.color='';
+  });
+  el.classList.add('on');
   renderHome();
 }
 
-// ══════════════════════════════════════════
-//  SEARCH
-// ══════════════════════════════════════════
-let searchOpen=false;
-function toggleSearch(){
-  searchOpen=!searchOpen;
-  const wrap=document.getElementById('search-wrap');
-  const results=document.getElementById('search-results');
-  wrap.style.display=searchOpen?'block':'none';
-  if(!searchOpen){results.style.display='none';document.getElementById('search-input').value='';}
-  else{document.getElementById('search-input').focus();}
+// ═══════════════════════════════════
+//  NAV TO SCREENS
+// ═══════════════════════════════════
+function navPlace(pid){
+  state.placeId=pid;
+  goTo('place', ()=>{
+    const p=getPlace(pid);
+    document.getElementById('place-title').textContent=p?p.name:'';
+    renderPlace();
+  });
 }
-function handleSearch(q){
-  const results=document.getElementById('search-results');
-  const list=document.getElementById('search-results-list');
-  if(!q.trim()){results.style.display='none';return;}
-  results.style.display='block';
-  const q2=q.toLowerCase();
-  let html='';
-  db.places.forEach(p=>{
+
+function navBox(pid, bid){
+  state.placeId=pid; state.boxId=bid;
+  goTo('box', ()=>{
+    const b=getBox(pid,bid);
+    document.getElementById('box-title').textContent=b?b.name:'';
+    renderBox();
+  });
+}
+
+function navItem(iid){
+  state.itemId=iid;
+  goTo('item', ()=>{
+    const it=getItem(state.placeId,state.boxId,iid);
+    document.getElementById('item-title').textContent=it?it.name:'';
+    renderItemDetail();
+  });
+}
+
+// ═══════════════════════════════════
+//  RENDER PLACE
+// ═══════════════════════════════════
+function renderPlace(){
+  const p=getPlace(state.placeId);
+  const body=document.getElementById('place-body');
+  if(!p){ body.innerHTML=emptyHTML('alert-circle','Ошибка','Место не найдено'); return; }
+  const boxes=p.boxes||[];
+  if(boxes.length===0){
+    body.innerHTML=emptyHTML('box','Нет коробок','Нажмите + чтобы добавить коробку');
+    lucide.createIcons(); return;
+  }
+  let html=`<div class="sec">${boxes.length} коробок</div><div class="box-grid">`;
+  boxes.forEach(b=>{
+    html+=`<div class="box-card" onclick="navBox('${p.id}','${b.id}')">
+      <div class="box-img">
+        ${b.img?`<img src="${b.img}" alt=""/>`:`<i data-lucide="package" width="40" height="40" color="var(--teal)"></i>`}
+      </div>
+      <div class="box-info">
+        <div class="box-name">${x(b.name)}</div>
+        <div class="box-meta">${(b.items||[]).length} вещей</div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  body.innerHTML=html;
+  lucide.createIcons();
+}
+
+// ═══════════════════════════════════
+//  RENDER BOX
+// ═══════════════════════════════════
+function renderBox(){
+  const b=getBox(state.placeId,state.boxId);
+  const body=document.getElementById('box-body');
+  if(!b){ body.innerHTML=emptyHTML('alert-circle','Ошибка','Коробка не найдена'); return; }
+  const items=b.items||[];
+  let html=`<div class="qr-info">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--sub);margin-bottom:2px;">ID коробки</div>
+      <div class="qr-id">${b.id}</div>
+      ${b.desc?`<div style="font-size:13px;color:var(--sub);margin-top:4px;">${x(b.desc)}</div>`:''}
+    </div>
+    <button class="hd-btn" onclick="showQR('${b.id}','${x(b.name).replace(/'/g,'\\\'')}')" style="flex-shrink:0;">
+      <i data-lucide="qr-code" width="18" height="18"></i>
+    </button>
+  </div>`;
+  if(items.length===0){
+    html+=emptyHTML('shopping-bag','Нет вещей','Нажмите + чтобы добавить вещь');
+  } else {
+    html+=`<div class="sec">${items.length} вещей</div>`;
+    items.forEach(it=>{
+      html+=`<div class="item-row" onclick="navItem('${it.id}')">
+        <div class="item-thumb">
+          ${it.img?`<img src="${it.img}" alt=""/>`:`<i data-lucide="tag" width="22" height="22" color="var(--blue)"></i>`}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="item-name">${x(it.name)}</div>
+          <div class="item-meta">${it.cat?x(it.cat):''}${it.cat&&it.desc?' · ':''}${it.desc?x(it.desc.slice(0,40)):''}</div>
+        </div>
+        <div class="item-qty">×${it.qty||1}</div>
+      </div>`;
+    });
+  }
+  body.innerHTML=html;
+  lucide.createIcons();
+}
+
+// ═══════════════════════════════════
+//  RENDER ITEM DETAIL
+// ═══════════════════════════════════
+function renderItemDetail(){
+  const it=getItem(state.placeId,state.boxId,state.itemId);
+  const p=getPlace(state.placeId);
+  const b=getBox(state.placeId,state.boxId);
+  const body=document.getElementById('item-body');
+  if(!it){ body.innerHTML=emptyHTML('alert-circle','Ошибка','Вещь не найдена'); return; }
+  let html=`
+    <div class="det-img">
+      ${it.img?`<img src="${it.img}" alt=""/>`:`<i data-lucide="image" width="52" height="52" color="var(--sub)"></i>`}
+    </div>
+    <div class="det-title">${x(it.name)}</div>
+    <div style="margin-bottom:14px;">
+      ${it.cat?`<span class="det-tag"><i data-lucide="tag" width="12" height="12"></i>${x(it.cat)}</span>`:''}
+      <span class="det-tag" style="background:var(--blue-light);color:var(--blue);">
+        <i data-lucide="hash" width="12" height="12"></i>${it.qty||1} шт.
+      </span>
+    </div>`;
+  if(it.desc){
+    html+=`<div class="det-block"><div class="det-label">Описание</div><div class="det-val">${x(it.desc)}</div></div>`;
+  }
+  html+=`<div class="det-block">
+    <div class="det-label">Местоположение</div>
+    <div class="det-val" style="display:flex;align-items:center;gap:6px;">
+      <i data-lucide="map-pin" width="14" height="14" color="var(--teal)"></i>
+      ${x(p?p.name:'?')} → ${x(b?b.name:'?')}
+    </div>
+  </div>`;
+  body.innerHTML=html;
+  lucide.createIcons();
+}
+
+// ═══════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════
+function openSearch(){
+  push('search');
+  setTimeout(()=>document.getElementById('search-inp').focus(),300);
+}
+
+function doSearch(q){
+  const body=document.getElementById('search-body');
+  if(!q.trim()){
+    body.innerHTML=`<div class="empty"><div class="empty-ic"><i data-lucide="search" width="30" height="30" color="var(--sub)"></i></div><h3>Начните вводить</h3><p>Поиск по названию, описанию и категории</p></div>`;
+    lucide.createIcons(); return;
+  }
+  const ql=q.toLowerCase();
+  let results=[];
+  db.places.forEach(p=>(p.boxes||[]).forEach(b=>(b.items||[]).forEach(it=>{
+    if((it.name||'').toLowerCase().includes(ql)||(it.desc||'').toLowerCase().includes(ql)||(it.cat||'').toLowerCase().includes(ql)){
+      results.push({p,b,it});
+    }
+  })));
+  if(results.length===0){
+    body.innerHTML=emptyHTML('search-x','Не найдено','Попробуйте другой запрос');
+    lucide.createIcons(); return;
+  }
+  let html=`<div class="sec">${results.length} результатов</div>`;
+  results.forEach(({p,b,it})=>{
+    html+=`<div class="item-row" onclick="openFromSearch('${p.id}','${b.id}','${it.id}')">
+      <div class="item-thumb">
+        ${it.img?`<img src="${it.img}" alt=""/>`:`<i data-lucide="tag" width="22" height="22" color="var(--blue)"></i>`}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="item-name">${x(it.name)}</div>
+        <div class="item-meta">${x(p.name)} → ${x(b.name)}</div>
+      </div>
+      <div class="item-qty">×${it.qty||1}</div>
+    </div>`;
+  });
+  body.innerHTML=html;
+  lucide.createIcons();
+}
+
+function openFromSearch(pid,bid,iid){
+  // Close search, navigate to item
+  pop(); // close search
+  state.placeId=pid; state.boxId=bid; state.itemId=iid;
+  // Rebuild stack properly on home
+  const it=getItem(pid,bid,iid);
+  const p=getPlace(pid);
+  const b=getBox(pid,bid);
+  document.getElementById('place-title').textContent=p?p.name:'';
+  document.getElementById('box-title').textContent=b?b.name:'';
+  document.getElementById('item-title').textContent=it?it.name:'';
+  renderPlace(); renderBox(); renderItemDetail();
+  navStack=['home'];
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','behind'));
+  SCREEN('home').classList.add('active');
+  setTimeout(()=>{ push('place'); setTimeout(()=>{ push('box'); setTimeout(()=>push('item'),50); },50); },50);
+}
+
+// ═══════════════════════════════════
+//  QR
+// ═══════════════════════════════════
+function showQR(boxId, boxName){
+  document.getElementById('qr-label').textContent=boxName;
+  document.getElementById('qr-id-text').textContent=boxId;
+  document.getElementById('sheet-qr').classList.add('on');
+  setTimeout(()=>drawQR(document.getElementById('qr-canvas'),boxId,200),150);
+}
+
+function drawQR(canvas,data,size){
+  const ctx=canvas.getContext('2d');
+  canvas.width=size; canvas.height=size;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
+  const cells=21;
+  const cs=Math.floor(size/cells);
+  const off=Math.floor((size-cells*cs)/2);
+  const h=hashArr(data);
+  for(let r=0;r<cells;r++){
+    for(let c=0;c<cells;c++){
+      let dark;
+      if(isFinder(r,c,cells)) dark=finderDark(r,c,cells);
+      else if(isTiming(r,c)) dark=(r+c)%2===0;
+      else dark=((h[(r*cells+c)%h.length])^(r*7^c*13))%2===0;
+      ctx.fillStyle=dark?'#111827':'#fff';
+      ctx.fillRect(off+c*cs,off+r*cs,cs,cs);
+    }
+  }
+}
+function hashArr(s){const a=[];for(let i=0;i<s.length;i++)a.push(s.charCodeAt(i));for(let i=s.length;i<300;i++)a.push((a[i-1]*31+a[i%s.length])&255);return a;}
+function isFinder(r,c,n){return(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);}
+function finderDark(r,c,n){
+  function fd(dr,dc){if(dr<0||dc<0||dr>6||dc>6)return false;if(dr===0||dr===6||dc===0||dc===6)return true;if(dr>=2&&dr<=4&&dc>=2&&dc<=4)return true;return false;}
+  if(r<7&&c<7)return fd(r,c);
+  if(r<7&&c>=n-7)return fd(r,c-(n-7));
+  if(r>=n-7&&c<7)return fd(r-(n-7),c);
+  return false;
+}
+function isTiming(r,c){return(r===6&&c>7&&c<13)||(c===6&&r>7&&r<13);}
+
+// ═══════════════════════════════════
+//  SCANNER
+// ═══════════════════════════════════
+let scanStream=null, scanActive=false, scanRaf=null;
+
+function scanStart(){
+  if(!navigator.mediaDevices?.getUserMedia){toast('Камера не поддерживается');return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
+  .then(stream=>{
+    scanStream=stream; scanActive=true;
+    const v=document.getElementById('scan-video');
+    v.srcObject=stream; v.play();
+    document.getElementById('scan-start').style.display='none';
+    document.getElementById('scan-stop').style.display='block';
+    document.getElementById('scan-result').style.display='none';
+    scanLoop();
+  }).catch(()=>toast('Нет доступа к камере'));
+}
+
+function scanStop(){
+  scanActive=false;
+  if(scanRaf){cancelAnimationFrame(scanRaf);scanRaf=null;}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  const v=document.getElementById('scan-video');
+  if(v) v.srcObject=null;
+  document.getElementById('scan-start').style.display='block';
+  document.getElementById('scan-stop').style.display='none';
+}
+
+function scanLoop(){
+  if(!scanActive) return;
+  const v=document.getElementById('scan-video');
+  if(v&&v.readyState===v.HAVE_ENOUGH_DATA){
+    const canvas=document.createElement('canvas');
+    canvas.width=v.videoWidth; canvas.height=v.videoHeight;
+    canvas.getContext('2d').drawImage(v,0,0);
+    try{
+      if(typeof jsQR!=='undefined'){
+        const img=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+        const code=jsQR(img.data,img.width,img.height);
+        if(code){handleQR(code.data);return;}
+      }
+    }catch(e){}
+  }
+  scanRaf=requestAnimationFrame(scanLoop);
+}
+
+function handleQR(data){
+  scanStop();
+  let found=null, fp=null;
+  db.places.forEach(p=>(p.boxes||[]).forEach(b=>{if(b.id===data){found=b;fp=p;}}));
+  const res=document.getElementById('scan-result');
+  res.style.display='block';
+  if(found){
+    document.getElementById('scan-name').textContent=found.name;
+    document.getElementById('scan-sub').textContent='Место: '+fp.name+' · '+(found.items||[]).length+' вещей';
+    toast('Коробка найдена!');
+    setTimeout(()=>{
+      switchTab('home');
+      setTimeout(()=>{ navPlace(fp.id); setTimeout(()=>navBox(fp.id,found.id),300); },100);
+    },1500);
+  } else {
+    document.getElementById('scan-name').textContent=data;
+    document.getElementById('scan-sub').textContent='Коробка не найдена в базе';
+    toast('QR прочитан, но не найден');
+  }
+}
+
+// ═══════════════════════════════════
+//  EXPORT / IMPORT
+// ═══════════════════════════════════
+async function doExport(){
+  if(typeof JSZip==='undefined'){toast('JSZip не загружен');return;}
+  toast('Создаю архив...');
+  const zip=new JSZip();
+  const imgs_folder=zip.folder('images');
+  const meta=JSON.parse(JSON.stringify(db));
+  meta.places.forEach(p=>{
+    if(p.img){
+      const b64=p.img.split(',')[1]||'';
+      imgs_folder.file(`place_${p.id}.jpg`,b64,{base64:true});
+      p.img=`images/place_${p.id}.jpg`;
+    }
     (p.boxes||[]).forEach(b=>{
+      if(b.img){
+        const b64=b.img.split(',')[1]||'';
+        imgs_folder.file(`box_${b.id}.jpg`,b64,{base64:true});
+        b.img=`images/box_${b.id}.jpg`;
+      }
       (b.items||[]).forEach(it=>{
-        if((it.name||'').toLowerCase().includes(q2)||(it.desc||'').toLowerCase().includes(q2)||(it.cat||'').toLowerCase().includes(q2)){
-          html+=`<div class="item-card" onclick="openSearchResult('${p.id}','${b.id}','${it.id}')">
-            <div class="item-thumb">${it.img?`<img src="${it.img}"/>`:`<i data-lucide="package" width="24" height="24" color="var(--blue)"></i>`}</div>
-            <div class="item-info"><div class="item-name">${esc(it.name)}</div><div class="item-desc">${esc(p.name)} → ${esc(b.name)}</div></div>
-            <div class="item-qty">×${it.qty||1}</div>
-          </div>`;
+        if(it.img){
+          const b64=it.img.split(',')[1]||'';
+          imgs_folder.file(`item_${it.id}.jpg`,b64,{base64:true});
+          it.img=`images/item_${it.id}.jpg`;
         }
       });
     });
   });
-  list.innerHTML=html||emptyState('search-x','Не найдено','Попробуйте другой запрос');
-  lucide.createIcons();
-}
-function openSearchResult(pid,bid,iid){
-  currentPlaceId=pid;currentBoxId=bid;currentItemId=iid;
-  openPlace(pid,true);
-  setTimeout(()=>{
-    openBox(true);
-    setTimeout(()=>openItemDetail(iid),300);
-  },300);
-  toggleSearch();
-}
-
-// ══════════════════════════════════════════
-//  PLACE
-// ══════════════════════════════════════════
-function openPlace(pid,skipNav){
-  currentPlaceId=pid;
-  const p=getPlace(pid);
-  if(!p)return;
-  document.getElementById('place-title').textContent=p.name;
-  renderPlace();
-  if(!skipNav)navigate('screen-place','screen-home');
-  lucide.createIcons();
-}
-function getPlace(id){return db.places.find(p=>p.id===id);}
-function renderPlace(){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const grid=document.getElementById('boxes-grid');
-  grid.innerHTML='';
-  if(!p.boxes||p.boxes.length===0){
-    grid.innerHTML='<div style="grid-column:1/-1">'+emptyState('box','Нет коробок','Нажмите + чтобы добавить коробку')+'</div>';
-    lucide.createIcons();return;
-  }
-  p.boxes.forEach((b,i)=>{
-    const el=document.createElement('div');
-    el.className='box-card pop-in';
-    el.style.animationDelay=(i*0.06)+'s';
-    el.innerHTML=`
-      <div class="box-img">${b.img?`<img src="${b.img}"/>`:`<i data-lucide="package" width="40" height="40" color="#3ECFC6"></i>`}</div>
-      <div class="box-info">
-        <div class="box-name">${esc(b.name)}</div>
-        <div class="box-count">${(b.items||[]).length} вещей</div>
-      </div>
-    `;
-    el.onclick=()=>openBox2(b.id);
-    grid.appendChild(el);
-  });
-  lucide.createIcons();
-}
-function openBox2(bid){currentBoxId=bid;openBox();}
-function openBox(skipNav){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  document.getElementById('box-title').textContent=b.name;
-  renderBox();
-  if(!skipNav)navigate('screen-box','screen-place');
-  lucide.createIcons();
-}
-function renderBox(){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  // QR section
-  const qrSec=document.getElementById('box-qr-section');
-  qrSec.innerHTML=`
-    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow-sm);">
-      <div>
-        <div style="font-size:13px;color:var(--sub);">ID коробки</div>
-        <div style="font-size:13px;font-weight:600;font-family:monospace;">${b.id}</div>
-        ${b.desc?`<div style="font-size:12px;color:var(--sub);margin-top:4px;">${esc(b.desc)}</div>`:''}
-      </div>
-      <button class="qr-btn" onclick="showQR('${b.id}','${esc(b.name)}')"><i data-lucide="qr-code" width="22" height="22"></i></button>
-    </div>
-  `;
-  // Items
-  const list=document.getElementById('items-list');
-  list.innerHTML='';
-  if(!b.items||b.items.length===0){
-    list.innerHTML=emptyState('shopping-bag','Нет вещей','Нажмите + чтобы добавить вещь');
-    lucide.createIcons();return;
-  }
-  b.items.forEach((it,i)=>{
-    const el=document.createElement('div');
-    el.className='item-card animate-in';
-    el.style.animationDelay=(i*0.05)+'s';
-    el.innerHTML=`
-      <div class="item-thumb">${it.img?`<img src="${it.img}"/>`:`<i data-lucide="tag" width="24" height="24" color="var(--blue)"></i>`}</div>
-      <div class="item-info">
-        <div class="item-name">${esc(it.name)}</div>
-        <div class="item-desc">${it.cat?esc(it.cat):''}${it.desc&&it.cat?' · ':''}${it.desc?esc(it.desc):''}</div>
-      </div>
-      <div class="item-qty">×${it.qty||1}</div>
-    `;
-    el.onclick=()=>openItemDetail(it.id);
-    list.appendChild(el);
-  });
-  lucide.createIcons();
-}
-
-// ══════════════════════════════════════════
-//  ITEM DETAIL
-// ══════════════════════════════════════════
-function openItemDetail(iid){
-  currentItemId=iid;
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  const it=b.items.find(x=>x.id===iid);if(!it)return;
-  document.getElementById('item-detail-title').textContent=it.name;
-  const body=document.getElementById('item-detail-body');
-  body.innerHTML=`
-    <div class="item-detail-img">
-      ${it.img?`<img src="${it.img}"/>`:`<i data-lucide="image" width="60" height="60" color="var(--sub)"></i>`}
-    </div>
-    <div style="margin-bottom:12px;">
-      ${it.cat?`<span class="detail-tag"><i data-lucide="tag" width="14" height="14"></i>${esc(it.cat)}</span>`:''}
-      <span class="detail-tag"><i data-lucide="hash" width="14" height="14"></i>${it.qty||1} шт.</span>
-    </div>
-    <div style="font-size:22px;font-weight:800;margin-bottom:8px;">${esc(it.name)}</div>
-    ${it.desc?`<div style="font-size:15px;color:var(--sub);line-height:1.6;margin-bottom:16px;">${esc(it.desc)}</div>`:''}
-    <div style="background:var(--card);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow-sm);">
-      <div style="font-size:12px;color:var(--sub);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;">Местоположение</div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;">
-        <i data-lucide="map-pin" width="16" height="16" color="var(--teal)"></i>${esc(p.name)} → ${esc(b.name)}
-      </div>
-    </div>
-    <div style="margin-top:12px;display:flex;gap:10px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="openEditCurrentItem()">
-        <span style="display:flex;align-items:center;justify-content:center;gap:6px;"><i data-lucide="pencil" width="16" height="16"></i>Изменить</span>
-      </button>
-    </div>
-  `;
-  navigate('screen-item','screen-box');
-  lucide.createIcons();
-}
-
-// ══════════════════════════════════════════
-//  MODALS: PLACE
-// ══════════════════════════════════════════
-function openAddPlace(){
-  editingPlaceId=null;placeImgData=null;selectedPlaceColor='c1';
-  document.getElementById('modal-place-title').textContent='Новое место';
-  document.getElementById('place-name-input').value='';
-  document.getElementById('place-img-preview').style.display='none';
-  document.getElementById('delete-place-btn').style.display='none';
-  renderColorPicker();
-  openModal('modal-place');
-}
-function openEditCurrentPlace(){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  editingPlaceId=p.id;placeImgData=p.img||null;selectedPlaceColor=p.color||'c1';
-  document.getElementById('modal-place-title').textContent='Редактировать место';
-  document.getElementById('place-name-input').value=p.name;
-  const prev=document.getElementById('place-img-preview');
-  if(p.img){prev.src=p.img;prev.style.display='block';}else prev.style.display='none';
-  document.getElementById('delete-place-btn').style.display='block';
-  renderColorPicker();
-  openModal('modal-place');
-}
-function renderColorPicker(){
-  const row=document.getElementById('place-color-picker');
-  row.innerHTML='';
-  COLORS.forEach((c,i)=>{
-    const d=document.createElement('div');
-    d.className=`color-dot ${c}${c===selectedPlaceColor?' selected':''}`;
-    d.title=COLOR_LABELS[i];
-    d.onclick=()=>{selectedPlaceColor=c;renderColorPicker();};
-    row.appendChild(d);
-  });
-}
-function handlePlaceImg(inp){
-  readFile(inp.files[0],d=>{
-    placeImgData=d;
-    const prev=document.getElementById('place-img-preview');
-    prev.src=d;prev.style.display='block';
-  });
-}
-function savePlace(){
-  const name=document.getElementById('place-name-input').value.trim();
-  if(!name){showToast('Введите название');return;}
-  if(editingPlaceId){
-    const p=getPlace(editingPlaceId);
-    if(p){p.name=name;p.color=selectedPlaceColor;if(placeImgData!==null)p.img=placeImgData;}
-  } else {
-    db.places.push({id:uid(),name,color:selectedPlaceColor,img:placeImgData,boxes:[]});
-  }
-  saveDB();renderHome();closeModal('modal-place');showToast(editingPlaceId?'Место обновлено':'Место добавлено');
-  if(editingPlaceId){document.getElementById('place-title').textContent=name;}
-}
-function deleteCurrentPlace(){
-  if(!confirm('Удалить место и все коробки внутри?'))return;
-  db.places=db.places.filter(p=>p.id!==editingPlaceId);
-  saveDB();closeModal('modal-place');goBack('screen-home','screen-place');showToast('Место удалено');
-}
-
-// ══════════════════════════════════════════
-//  MODALS: BOX
-// ══════════════════════════════════════════
-function openAddBox(){
-  editingBoxId=null;boxImgData=null;
-  document.getElementById('modal-box-title').textContent='Новая коробка';
-  document.getElementById('box-name-input').value='';
-  document.getElementById('box-desc-input').value='';
-  document.getElementById('box-img-preview').style.display='none';
-  document.getElementById('delete-box-btn').style.display='none';
-  openModal('modal-box');
-}
-function openEditCurrentBox(){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  editingBoxId=b.id;boxImgData=b.img||null;
-  document.getElementById('modal-box-title').textContent='Редактировать коробку';
-  document.getElementById('box-name-input').value=b.name;
-  document.getElementById('box-desc-input').value=b.desc||'';
-  const prev=document.getElementById('box-img-preview');
-  if(b.img){prev.src=b.img;prev.style.display='block';}else prev.style.display='none';
-  document.getElementById('delete-box-btn').style.display='block';
-  openModal('modal-box');
-}
-function handleBoxImg(inp){
-  readFile(inp.files[0],d=>{
-    boxImgData=d;
-    const prev=document.getElementById('box-img-preview');
-    prev.src=d;prev.style.display='block';
-  });
-}
-function saveBox(){
-  const name=document.getElementById('box-name-input').value.trim();
-  const desc=document.getElementById('box-desc-input').value.trim();
-  if(!name){showToast('Введите название');return;}
-  const p=getPlace(currentPlaceId);if(!p)return;
-  if(editingBoxId){
-    const b=p.boxes.find(x=>x.id===editingBoxId);
-    if(b){b.name=name;b.desc=desc;if(boxImgData!==null)b.img=boxImgData;}
-  } else {
-    p.boxes.push({id:uid(),name,desc,img:boxImgData,items:[]});
-  }
-  saveDB();renderPlace();closeModal('modal-box');showToast(editingBoxId?'Коробка обновлена':'Коробка добавлена');
-  if(editingBoxId){document.getElementById('box-title').textContent=name;renderBox();}
-}
-function deleteCurrentBox(){
-  if(!confirm('Удалить коробку и все вещи внутри?'))return;
-  const p=getPlace(currentPlaceId);if(!p)return;
-  p.boxes=p.boxes.filter(b=>b.id!==editingBoxId);
-  saveDB();closeModal('modal-box');goBack('screen-place','screen-box');showToast('Коробка удалена');
-}
-
-// ══════════════════════════════════════════
-//  MODALS: ITEM
-// ══════════════════════════════════════════
-function openAddItem(){
-  editingItemId=null;itemImgData=null;
-  document.getElementById('modal-item-title').textContent='Новая вещь';
-  document.getElementById('item-name-input').value='';
-  document.getElementById('item-desc-input').value='';
-  document.getElementById('item-qty-input').value='1';
-  document.getElementById('item-cat-input').value='';
-  document.getElementById('item-img-preview').style.display='none';
-  document.getElementById('delete-item-btn').style.display='none';
-  openModal('modal-item');
-}
-function openEditCurrentItem(){
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  const it=b.items.find(x=>x.id===currentItemId);if(!it)return;
-  editingItemId=it.id;itemImgData=it.img||null;
-  document.getElementById('modal-item-title').textContent='Редактировать вещь';
-  document.getElementById('item-name-input').value=it.name;
-  document.getElementById('item-desc-input').value=it.desc||'';
-  document.getElementById('item-qty-input').value=it.qty||1;
-  document.getElementById('item-cat-input').value=it.cat||'';
-  const prev=document.getElementById('item-img-preview');
-  if(it.img){prev.src=it.img;prev.style.display='block';}else prev.style.display='none';
-  document.getElementById('delete-item-btn').style.display='block';
-  openModal('modal-item');
-}
-function handleItemImg(inp){
-  readFile(inp.files[0],d=>{
-    itemImgData=d;
-    const prev=document.getElementById('item-img-preview');
-    prev.src=d;prev.style.display='block';
-  });
-}
-function saveItem(){
-  const name=document.getElementById('item-name-input').value.trim();
-  const desc=document.getElementById('item-desc-input').value.trim();
-  const qty=parseInt(document.getElementById('item-qty-input').value)||1;
-  const cat=document.getElementById('item-cat-input').value.trim();
-  if(!name){showToast('Введите название');return;}
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  if(editingItemId){
-    const it=b.items.find(x=>x.id===editingItemId);
-    if(it){it.name=name;it.desc=desc;it.qty=qty;it.cat=cat;if(itemImgData!==null)it.img=itemImgData;}
-  } else {
-    b.items.push({id:uid(),name,desc,qty,cat,img:itemImgData});
-  }
-  saveDB();renderBox();closeModal('modal-item');showToast(editingItemId?'Вещь обновлена':'Вещь добавлена');
-  if(editingItemId){
-    // refresh detail view
-    openItemDetail(editingItemId);
-    // go back to item screen (already there)
-    const screen=document.getElementById('screen-item');
-    screen.classList.remove('hidden');
-  }
-}
-function deleteCurrentItem(){
-  if(!confirm('Удалить эту вещь?'))return;
-  const p=getPlace(currentPlaceId);if(!p)return;
-  const b=p.boxes.find(x=>x.id===currentBoxId);if(!b)return;
-  b.items=b.items.filter(i=>i.id!==editingItemId);
-  saveDB();closeModal('modal-item');goBack('screen-box','screen-item');showToast('Вещь удалена');
-}
-
-// ══════════════════════════════════════════
-//  QR CODE
-// ══════════════════════════════════════════
-function showQR(boxId,boxName){
-  document.getElementById('qr-code-label').textContent='Коробка: '+boxName;
-  const display=document.getElementById('qr-code-display');
-  display.innerHTML='<canvas id="qr-canvas"></canvas>';
-  openModal('modal-qr');
-  setTimeout(()=>{drawQR(document.getElementById('qr-canvas'),boxId,180);},100);
-  lucide.createIcons();
-}
-
-// Simple QR code renderer (Reed-Solomon simplified visual)
-function drawQR(canvas,data,size){
-  // Use a visual QR-like matrix using simple encoding
-  const ctx=canvas.getContext('2d');
-  canvas.width=size;canvas.height=size;
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
-  // Generate deterministic pattern from data
-  const hash=simpleHash(data);
-  const cells=21;const cSize=Math.floor(size/cells);
-  const offset=(size-cells*cSize)/2;
-  // Draw modules
-  for(let r=0;r<cells;r++){
-    for(let c=0;c<cells;c++){
-      const isPattern=isFinderPattern(r,c,cells)||isTimingPattern(r,c);
-      let dark=isPattern?getFinderDark(r,c,cells):((hash[(r*cells+c)%hash.length]^(r*7+c*13))&1)===1;
-      ctx.fillStyle=dark?'#1A1F36':'#fff';
-      ctx.fillRect(offset+c*cSize,offset+r*cSize,cSize,cSize);
-    }
-  }
-  // Label
-  ctx.fillStyle='var(--text)';
-}
-function simpleHash(s){
-  const arr=[];for(let i=0;i<s.length;i++)arr.push(s.charCodeAt(i));
-  for(let i=s.length;i<200;i++)arr.push((arr[i-1]*31+arr[i-s.length||0])&0xFF);
-  return arr;
-}
-function isFinderPattern(r,c,n){
-  return(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
-}
-function getFinderDark(r,c,n){
-  function inFinder(dr,dc){
-    if(dr<0||dc<0||dr>=7||dc>=7)return false;
-    if(dr===0||dr===6||dc===0||dc===6)return true;
-    if(dr>=2&&dr<=4&&dc>=2&&dc<=4)return true;
-    return false;
-  }
-  if(r<7&&c<7)return inFinder(r,c);
-  if(r<7&&c>=n-7)return inFinder(r,c-(n-7));
-  if(r>=n-7&&c<7)return inFinder(r-(n-7),c);
-  return false;
-}
-function isTimingPattern(r,c){return(r===6&&c>=8&&c<=12)||(c===6&&r>=8&&r<=12);}
-
-// ══════════════════════════════════════════
-//  SCANNER
-// ══════════════════════════════════════════
-function startScanner(){
-  if(!navigator.mediaDevices?.getUserMedia){showToast('Камера не поддерживается');return;}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
-  .then(stream=>{
-    scannerStream=stream;scannerActive=true;
-    const video=document.getElementById('scanner-video');
-    video.srcObject=stream;video.play();
-    document.getElementById('start-scan-btn').style.display='none';
-    document.getElementById('stop-scan-btn').style.display='block';
-    scanLoop();
-  }).catch(()=>showToast('Нет доступа к камере'));
-}
-function stopScanner(){
-  scannerActive=false;
-  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;}
-  const video=document.getElementById('scanner-video');
-  if(video)video.srcObject=null;
-  document.getElementById('start-scan-btn').style.display='block';
-  document.getElementById('stop-scan-btn').style.display='none';
-}
-function scanLoop(){
-  if(!scannerActive)return;
-  const video=document.getElementById('scanner-video');
-  const canvas=document.getElementById('scanner-canvas');
-  if(video.readyState===video.HAVE_ENOUGH_DATA){
-    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-    canvas.getContext('2d').drawImage(video,0,0);
-    try{
-      const img=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
-      if(typeof jsQR!=='undefined'){
-        const code=jsQR(img.data,img.width,img.height);
-        if(code){handleQRResult(code.data);return;}
-      }
-    }catch(e){}
-  }
-  requestAnimationFrame(scanLoop);
-}
-function handleQRResult(data){
-  stopScanner();
-  // Try to find box by ID
-  let found=null,foundPlace=null;
-  db.places.forEach(p=>{(p.boxes||[]).forEach(b=>{if(b.id===data){found=b;foundPlace=p;}});});
-  const res=document.getElementById('scanner-result');
-  res.style.display='block';
-  if(found){
-    document.getElementById('scanner-result-text').textContent=found.name;
-    document.getElementById('scanner-result-sub').textContent='Место: '+foundPlace.name+' · '+(found.items||[]).length+' вещей';
-    setTimeout(()=>{
-      currentPlaceId=foundPlace.id;currentBoxId=found.id;
-      switchTab('home');
-      setTimeout(()=>{openPlace(foundPlace.id);setTimeout(()=>openBox2(found.id),350);},100);
-    },1200);
-  } else {
-    document.getElementById('scanner-result-text').textContent=data;
-    document.getElementById('scanner-result-sub').textContent='Коробка не найдена';
-  }
-  showToast(found?'Найдена: '+found.name:'QR прочитан');
-}
-
-// ══════════════════════════════════════════
-//  SETTINGS: EXPORT / IMPORT
-// ══════════════════════════════════════════
-async function exportData(){
-  if(typeof JSZip==='undefined'){showToast('Ошибка: JSZip не загружен');return;}
-  showToast('Создаю архив...');
-  const zip=new JSZip();
-  const meta={...db};
-  // strip images from meta, save separately
-  const imgFolder=zip.folder('images');
-  const metaCopy={places:db.places.map(p=>({
-    ...p,
-    img:p.img?'images/place_'+p.id+'.jpg':null,
-    boxes:(p.boxes||[]).map(b=>({
-      ...b,
-      img:b.img?'images/box_'+b.id+'.jpg':null,
-      items:(b.items||[]).map(it=>({...it,img:it.img?'images/item_'+it.id+'.jpg':null}))
-    }))
-  }))};
-  // Save images
-  db.places.forEach(p=>{
-    if(p.img)imgFolder.file('place_'+p.id+'.jpg',p.img.split(',')[1]||'',{base64:true});
-    (p.boxes||[]).forEach(b=>{
-      if(b.img)imgFolder.file('box_'+b.id+'.jpg',b.img.split(',')[1]||'',{base64:true});
-      (b.items||[]).forEach(it=>{if(it.img)imgFolder.file('item_'+it.id+'.jpg',it.img.split(',')[1]||'',{base64:true});});
-    });
-  });
-  zip.file('data.json',JSON.stringify(metaCopy,null,2));
-  zip.file('README.txt','Мои вещи — резервная копия\nСоздана: '+new Date().toLocaleString('ru'));
+  zip.file('data.json',JSON.stringify(meta,null,2));
+  zip.file('README.txt','Мои вещи — резервная копия\nДата: '+new Date().toLocaleString('ru'));
   const blob=await zip.generateAsync({type:'blob'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url;a.download='MoiVeshchi_'+new Date().toISOString().slice(0,10)+'.zip';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  a.href=url; a.download='MoiVeshchi_'+new Date().toISOString().slice(0,10)+'.zip';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),5000);
-  showToast('Архив сохранён!');
+  toast('Архив сохранён!');
 }
-async function importData(inp){
-  const file=inp.files[0];if(!file)return;
-  if(typeof JSZip==='undefined'){showToast('Ошибка: JSZip не загружен');return;}
-  showToast('Загружаю архив...');
+
+async function doImport(inp){
+  const file=inp.files[0]; if(!file) return;
+  if(typeof JSZip==='undefined'){toast('JSZip не загружен');return;}
+  toast('Загружаю...');
   try{
     const zip=await JSZip.loadAsync(file);
-    const dataFile=zip.file('data.json');
-    if(!dataFile){showToast('Неверный формат архива');return;}
-    const json=await dataFile.async('string');
+    const df=zip.file('data.json');
+    if(!df){toast('Неверный архив');return;}
+    const json=await df.async('string');
     const imported=JSON.parse(json);
-    // Restore images
     for(const p of imported.places){
       if(p.img){try{const f=zip.file(p.img);if(f){const b64=await f.async('base64');p.img='data:image/jpeg;base64,'+b64;}}catch(e){p.img=null;}}
       for(const b of (p.boxes||[])){
@@ -1155,60 +1517,54 @@ async function importData(inp){
         }
       }
     }
-    db=imported;saveDB();renderHome();showToast('Данные восстановлены!');
-  }catch(e){showToast('Ошибка загрузки архива');}
+    db=imported; dbSave();
+    // reset nav
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','behind'));
+    navStack=['home']; currentTab='home';
+    SCREEN('home').classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on',n.dataset.tab==='home'));
+    renderHome(); updateFab(); lucide.createIcons();
+    toast('Данные восстановлены!');
+  }catch(e){toast('Ошибка загрузки');}
   inp.value='';
 }
-function clearAllData(){
-  if(!confirm('Удалить все данные? Это действие необратимо.'))return;
-  db={places:[]};saveDB();renderHome();showToast('Все данные удалены');
+
+function doClear(){
+  if(!confirm('Удалить все данные? Действие необратимо.')) return;
+  db={places:[]}; dbSave(); renderHome(); toast('Все данные удалены');
 }
 
-// ══════════════════════════════════════════
-//  HELPERS
-// ══════════════════════════════════════════
-function readFile(file,cb){
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>cb(e.target.result);
-  reader.readAsDataURL(file);
+// ═══════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════
+function x(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function emptyHTML(icon,title,desc){
+  return `<div class="empty">
+    <div class="empty-ic"><i data-lucide="${icon}" width="28" height="28" color="var(--sub)"></i></div>
+    <h3>${title}</h3><p>${desc}</p>
+  </div>`;
 }
-function openModal(id){
-  const overlay=document.getElementById(id);
-  overlay.classList.add('open');
-  lucide.createIcons();
+
+function placeIc(color){
+  const map={'#5BA4E5':'home','#2DC5BB':'trees','#F0875A':'car','#8B72D8':'building-2','#E55050':'heart','#4CAF7D':'leaf'};
+  return map[color]||'map-pin';
 }
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-// Close modal on overlay click
-document.querySelectorAll('.modal-overlay').forEach(overlay=>{
-  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
-});
-function showToast(msg){
+
+function toast(msg){
   const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._timeout);
-  t._timeout=setTimeout(()=>t.classList.remove('show'),2500);
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('on'),2500);
 }
-// Ripple effect
-document.addEventListener('click',e=>{
-  const btn=e.target.closest('.btn,.place-card,.item-card,.box-card,.icon-btn');
-  if(!btn||btn.tagName==='LABEL')return;
-  const r=document.createElement('span');
-  r.className='ripple-effect';
-  const rect=btn.getBoundingClientRect();
-  const size=Math.max(rect.width,rect.height)*2;
-  r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
-  btn.appendChild(r);
-  setTimeout(()=>r.remove(),700);
-});
-// Load jsQR dynamically
-(function(){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);})();
 
-// ══════════════════════════════════════════
-//  INIT
-// ══════════════════════════════════════════
-loadDB();
-initDefaultData();
+// Load jsQR
+(()=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);})();
+
+// ═══════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════
+dbLoad();
 renderHome();
 lucide.createIcons();
 </script>
